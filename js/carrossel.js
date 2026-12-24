@@ -42,8 +42,10 @@
 
   function medir() {
     const proporcao = largura ? posicao / largura : 0;
-    largura = trilho.children[originais.length].offsetLeft - originais[0].offsetLeft;
-    folga = trilho.children[1].offsetLeft - originais[0].offsetLeft;
+    // getBoundingClientRect mantém as frações de pixel; offsetLeft arredonda e daria um tranco na volta
+    const esquerda = (i) => trilho.children[i].getBoundingClientRect().left;
+    largura = esquerda(originais.length) - esquerda(0);
+    folga = esquerda(1) - esquerda(0);
     posicao = proporcao * largura;
     while (trilho.offsetWidth < largura + carrossel.clientWidth + folga * 2) clonar();
     desenhar();

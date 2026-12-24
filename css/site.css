@@ -110,15 +110,25 @@ a { color: inherit; }
 }
 /* Moldura de foto instantânea: borda branca, mais larga embaixo.
    O corte 3:4 é só na exibição; --foco (no HTML) escolhe a altura que aparece. */
-.trilho img {
+.trilho img, .sobre img {
   display: block; box-sizing: content-box;
   width: var(--foto); height: auto; aspect-ratio: 3 / 4;
-  object-fit: cover; object-position: 50% var(--foco, 50%);
+  object-fit: cover; object-position: var(--foco-x, 50%) var(--foco, 50%);
   padding: calc(var(--foto) * .075) calc(var(--foto) * .07) calc(var(--foto) * .23);
   background: #fbfbfa;
   border-radius: 3px;
   box-shadow: 0 0 0 1px rgb(10 35 18 / .08), 0 6px 16px rgb(10 35 18 / .22);
   transform: rotate(var(--angulo, 0deg));
+}
+/* Medidas em pixels inteiros: as cópias do carrossel ficam idênticas e a volta não treme */
+@supports (width: round(1px, 1px)) {
+  .trilho img {
+    width: round(var(--foto), 1px);
+    padding-inline: round(calc(var(--foto) * .07), 1px);
+  }
+  .trilho li { margin-right: round(calc(var(--foto) * -.06), 1px); }
+}
+.trilho img {
   pointer-events: auto;
   transition: transform .6s cubic-bezier(.2, .7, .2, 1);
   user-select: none; -webkit-user-drag: none;
@@ -144,10 +154,28 @@ a { color: inherit; }
 }
 .pausar[hidden] { display: none; }
 
+/* Sobre mim: a foto caiu da pilha e ficou entre a folhagem e o branco */
+.sobre {
+  --foto: clamp(230px, 26vw, 340px);
+  --angulo: -6deg;
+  --foco-x: 36%;
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 34rem); align-items: center;
+  gap: 2rem clamp(3rem, 8vw, 7rem);
+  max-width: 72rem; margin: 0 auto; padding: 0 var(--margem);
+  scroll-margin-top: 7rem;
+}
+.sobre img { margin-top: -5rem; }
+.sobre > div { padding-top: 3.5rem; }
+.sobre h2 { margin-bottom: 1.5rem; }
+.sobre p { margin: 0 0 1.1rem; font-size: 1.1875rem; line-height: 1.65; }
+.sobre p:last-child { margin-bottom: 0; }
+
 /* Como agendar */
 .agendar { max-width: 72rem; margin: 0 auto; padding: clamp(4rem, 9vw, 7rem) var(--margem); }
-.agendar h2 {
-  margin: 0 0 2.5rem;
+.agendar h2 { margin-bottom: 2.5rem; }
+.sobre h2, .agendar h2, .agenda h2 {
+  margin-top: 0;
   color: var(--mata);
   font: 400 clamp(2.5rem, 6vw, 4rem)/1.1 "Playball", cursive;
   text-wrap: balance;
@@ -162,17 +190,133 @@ a { color: inherit; }
   display: block; color: var(--esmalte); font: 400 2.75rem/1 "Playball", cursive; margin-bottom: .6rem;
 }
 .agendar strong { display: block; color: var(--mata); font-weight: 600; font-size: 1.1875rem; line-height: 1.35; margin-bottom: .35rem; }
-.aviso { margin: 2.75rem 0 0; font-weight: 600; color: var(--folha); }
+
+/* Agenda: folhinha de parede de um lado, horários da semana do outro */
+.agenda {
+  --apagado: #a4aca6;
+  max-width: 72rem; margin: 0 auto; padding: 0 var(--margem) clamp(4rem, 9vw, 7rem);
+  scroll-margin-top: 2.5rem;
+}
+.agenda h2 { margin-bottom: 2.25rem; }
+.agenda button { font: inherit; color: inherit; cursor: pointer; }
+.agenda button:disabled { cursor: default; }
+.agenda-corpo {
+  display: grid; grid-template-columns: minmax(19rem, 23rem) minmax(0, 1fr); align-items: start;
+  gap: 3rem clamp(2rem, 4.5vw, 4rem);
+}
+.agenda-corpo[hidden] { display: none; }
+
+.folhinha {
+  overflow: hidden; padding-bottom: 1rem;
+  background: #fbfbfa; border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(10 35 18 / .08), 0 6px 16px rgb(10 35 18 / .22);
+}
+.folhinha-topo {
+  display: grid; grid-template-columns: 2.75rem 1fr 2.75rem; align-items: end;
+  min-height: 9rem; padding: .75rem;
+  background: linear-gradient(rgb(4 20 9 / .1), rgb(4 20 9 / .7)), var(--mata) url("../assets/fundo/folhagem.webp") 78% 42% / 260%;
+  color: var(--branco);
+}
+.folhinha-topo h3 { margin: 0; font: 400 2rem/2.75rem "Playball", cursive; text-align: center; }
+.folhinha-topo button { width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; }
+.folhinha-topo button:disabled { opacity: .35; }
+.folhinha-topo button:focus-visible { outline-color: var(--branco); outline-offset: -3px; }
+.folhinha-topo svg { display: block; width: 1.5rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.folhinha-dias, .semana { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.folhinha-dias { padding: .9rem .9rem .3rem .6rem; font-size: .875rem; }
+/* A semana escolhida é pintada como uma unha: reta na base, amendoada na ponta */
+.semana {
+  width: calc(100% - 1.2rem); margin: .15rem .6rem; padding: 0 .3rem 0 0;
+  border: 0; border-radius: 5px 3rem 3rem 5px / 5px 50% 50% 5px;
+  background: none;
+}
+.semana:focus-visible { outline-offset: 0; }
+.dia { display: grid; align-content: center; min-height: 2.9rem; color: var(--mata); font-weight: 600; line-height: 1.1; }
+.dia small { font-size: .6875rem; font-weight: 500; }
+.dia.apagado { color: var(--apagado); font-weight: 400; }
+.dia.hoje { text-decoration: underline 2px; text-underline-offset: .3em; }
+@media (hover: hover) {
+  .semana:enabled:hover { background: #e4efe4; }
+}
+.semana[aria-pressed="true"], .semana[aria-pressed="true"]:hover { background: var(--esmalte); }
+.semana[aria-pressed="true"] .dia { color: var(--branco); }
+.semana[aria-pressed="true"] .dia.apagado { color: rgb(255 255 255 / .55); }
+
+.horarios h3 { margin: 0 0 1.25rem; color: var(--mata); font: 400 2rem/1.2 "Playball", cursive; }
+.grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; }
+.coluna {
+  display: grid; grid-template-rows: auto repeat(var(--linhas, 1), 2.75rem); gap: .4rem;
+  text-align: center;
+}
+.coluna-topo { padding: .4rem 0 .5rem; color: var(--mata); font-size: .9375rem; line-height: 1.25; }
+.coluna-topo b { display: block; font-size: 1.375rem; font-weight: 600; }
+.coluna.apagada { background: #f0f2f0; border-radius: 3px; }
+.coluna.apagada .coluna-topo { color: var(--apagado); }
+.coluna.apagada b { font-weight: 400; }
+.hora {
+  min-width: 0; padding: 0;
+  border: 0; border-radius: 3px;
+  background: #e4efe4; font-variant-numeric: tabular-nums;
+}
+.agenda .hora { color: var(--mata); font-weight: 600; font-size: 1rem; }
+.agenda .hora:disabled { background: none; color: var(--apagado); font-weight: 400; }
+@media (hover: hover) {
+  .hora:enabled:hover { box-shadow: inset 0 0 0 2px var(--esmalte); }
+}
+.agenda .hora[aria-pressed="true"] { background: var(--esmalte); color: var(--branco); }
+
+/* Acompanha a tela enquanto a grade estiver visível */
+.resumo { position: sticky; bottom: 0; z-index: 1; background: var(--branco); }
+.resumo:focus { outline: none; }
+.resumo.visivel {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem;
+  margin-top: 1rem; padding: 1rem 0; border-top: 2px solid var(--esmalte);
+}
+.resumo p { flex: 1 1 16rem; margin: 0; }
+.resumo strong { display: block; color: var(--mata); font-weight: 600; font-size: 1.1875rem; line-height: 1.35; }
+.resumo strong::first-letter { text-transform: uppercase; }
+.agenda .solicitar { padding: .8rem 2.4rem; border: 0; background: var(--esmalte); color: var(--branco); font-weight: 600; }
+.agenda .solicitar:hover { background: var(--mata); }
+
+.duvidas { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.75rem; }
+.duvidas p { margin: 0; }
+.whatsapp { padding: .7rem 1.5rem; border: 2px solid var(--folha); color: var(--folha); font-weight: 600; text-decoration: none; }
+.whatsapp:hover { background: var(--folha); color: var(--branco); }
+.duvidas-aviso { flex-basis: 100%; }
+.duvidas-aviso:empty { display: none; }
 
 .rodape { padding: 2rem var(--margem); background: var(--mata); color: var(--branco); text-align: center; }
 
+@media (max-width: 940px) {
+  .agenda-corpo { grid-template-columns: minmax(0, 1fr); }
+  .folhinha { width: 100%; max-width: 28rem; }
+}
+
 @media (max-width: 640px) {
+  .grade { gap: .25rem; }
+  .agenda .hora { font-size: .875rem; }
+  .coluna-topo { font-size: .8125rem; }
+  .coluna-topo b { font-size: 1.125rem; }
+  .folhinha-topo { background-image: linear-gradient(rgb(4 20 9 / .1), rgb(4 20 9 / .7)), url("../assets/fundo/folhagem-celular.webp"); background-size: cover; }
+  .solicitar { flex: 1; }
+  .horarios h3 { font-size: 1.625rem; }
   .folhagem { background-image:
     linear-gradient(rgb(4 20 9 / .6), rgb(4 20 9 / .12) 18rem),
     url("../assets/fundo/folhagem-celular.webp"); }
   .cabecalho { grid-template-columns: auto 1fr; padding-block: 1rem; }
   .cabecalho nav { justify-self: end; }
+  /* No celular o ícone já leva ao início */
+  .cabecalho nav a[href="#inicio"] { display: none; }
+  .sobre { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  .sobre img { margin-top: -1rem; }
+  .sobre > div { padding-top: 0; }
   .cabecalho nav a { font-size: .9375rem; }
+}
+
+@media (max-width: 350px) {
+  .cabecalho nav { gap: .8rem; }
+  .cabecalho nav a { font-size: .8125rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -24,6 +24,7 @@
     <nav aria-label="Principal">
       <a href="#inicio" aria-current="page">Início</a>
       <a href="#trabalhos">Trabalhos</a>
+      <a href="#sobre">Sobre mim</a>
       <a href="#agendar">Como agendar</a>
     </nav>
   </header>
@@ -32,7 +33,7 @@
     <div class="folhagem">
     <section class="capa" id="inicio">
       <h1><span>Nas mãos da</span> Mari</h1>
-      <a class="botao" href="#agendar">Pedir um horário</a>
+      <a class="botao" href="#agenda">Pedir um horário</a>
     </section>
 
     <section class="trabalhos" id="trabalhos" aria-label="Trabalhos da Mari">
@@ -52,6 +53,15 @@
     </section>
     </div>
 
+    <section class="sobre" id="sobre">
+      <img src="assets/fotos/mari.png" width="640" height="640" alt="Mari sorrindo, de cabelo cacheado e vestido vermelho">
+      <div>
+        <h2>Sobre mim</h2>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+      </div>
+    </section>
+
     <section class="agendar" id="agendar">
       <h2>Lorem ipsum dolor sit amet</h2>
       <ol>
@@ -59,12 +69,40 @@
         <li><strong>Ut enim ad minim veniam.</strong> Quis nostrud exercitation ullamco laboris nisi.</li>
         <li><strong>Ut aliquip ex ea commodo.</strong> Magna aliqua, consectetur adipiscing elit sed do.</li>
       </ol>
-      <p class="aviso">Lorem ipsum dolor sit amet consectetur.</p>
+    </section>
+
+    <section class="agenda" id="agenda">
+      <h2>Escolha seu horário</h2>
+      <noscript><p>Para escolher um horário, ative o JavaScript do navegador.</p></noscript>
+      <div class="agenda-corpo" data-agenda hidden>
+        <div class="folhinha">
+          <div class="folhinha-topo">
+            <button type="button" data-anterior aria-label="Mês anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <h3 data-mes aria-live="polite"></h3>
+            <button type="button" data-proximo aria-label="Próximo mês"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="folhinha-dias" aria-hidden="true"><span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span></div>
+          <div data-semanas></div>
+        </div>
+
+        <div class="horarios">
+          <h3 data-periodo aria-live="polite"></h3>
+          <div class="grade" data-grade></div>
+          <div class="resumo" data-resumo role="status" tabindex="-1"></div>
+          <div class="duvidas">
+            <p>Em caso de horários especiais ou dúvidas:</p>
+            <a class="whatsapp" href="#agenda" data-whatsapp>Chamar no WhatsApp</a>
+            <p class="duvidas-aviso" data-whatsapp-aviso role="status"></p>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer class="rodape">Mari, manicure</footer>
 
   <script src="js/carrossel.js" defer></script>
+  <script src="js/agenda-dados.js" defer></script>
+  <script src="js/agenda.js" defer></script>
 </body>
 </html>
