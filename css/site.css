@@ -110,15 +110,25 @@ a { color: inherit; }
 }
 /* Moldura de foto instantânea: borda branca, mais larga embaixo.
    O corte 3:4 é só na exibição; --foco (no HTML) escolhe a altura que aparece. */
-.trilho img {
+.trilho img, .sobre img {
   display: block; box-sizing: content-box;
   width: var(--foto); height: auto; aspect-ratio: 3 / 4;
-  object-fit: cover; object-position: 50% var(--foco, 50%);
+  object-fit: cover; object-position: var(--foco-x, 50%) var(--foco, 50%);
   padding: calc(var(--foto) * .075) calc(var(--foto) * .07) calc(var(--foto) * .23);
   background: #fbfbfa;
   border-radius: 3px;
   box-shadow: 0 0 0 1px rgb(10 35 18 / .08), 0 6px 16px rgb(10 35 18 / .22);
   transform: rotate(var(--angulo, 0deg));
+}
+/* Medidas em pixels inteiros: as cópias do carrossel ficam idênticas e a volta não treme */
+@supports (width: round(1px, 1px)) {
+  .trilho img {
+    width: round(var(--foto), 1px);
+    padding-inline: round(calc(var(--foto) * .07), 1px);
+  }
+  .trilho li { margin-right: round(calc(var(--foto) * -.06), 1px); }
+}
+.trilho img {
   pointer-events: auto;
   transition: transform .6s cubic-bezier(.2, .7, .2, 1);
   user-select: none; -webkit-user-drag: none;
@@ -144,10 +154,28 @@ a { color: inherit; }
 }
 .pausar[hidden] { display: none; }
 
+/* Sobre mim: a foto caiu da pilha e ficou entre a folhagem e o branco */
+.sobre {
+  --foto: clamp(230px, 26vw, 340px);
+  --angulo: -6deg;
+  --foco-x: 36%;
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 34rem); align-items: center;
+  gap: 2rem clamp(3rem, 8vw, 7rem);
+  max-width: 72rem; margin: 0 auto; padding: 0 var(--margem);
+  scroll-margin-top: 7rem;
+}
+.sobre img { margin-top: -5rem; }
+.sobre > div { padding-top: 3.5rem; }
+.sobre h2 { margin-bottom: 1.5rem; }
+.sobre p { margin: 0 0 1.1rem; font-size: 1.1875rem; line-height: 1.65; }
+.sobre p:last-child { margin-bottom: 0; }
+
 /* Como agendar */
 .agendar { max-width: 72rem; margin: 0 auto; padding: clamp(4rem, 9vw, 7rem) var(--margem); }
-.agendar h2 {
-  margin: 0 0 2.5rem;
+.agendar h2 { margin-bottom: 2.5rem; }
+.sobre h2, .agendar h2 {
+  margin-top: 0;
   color: var(--mata);
   font: 400 clamp(2.5rem, 6vw, 4rem)/1.1 "Playball", cursive;
   text-wrap: balance;
@@ -172,7 +200,17 @@ a { color: inherit; }
     url("../assets/fundo/folhagem-celular.webp"); }
   .cabecalho { grid-template-columns: auto 1fr; padding-block: 1rem; }
   .cabecalho nav { justify-self: end; }
+  /* No celular o ícone já leva ao início */
+  .cabecalho nav a[href="#inicio"] { display: none; }
+  .sobre { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  .sobre img { margin-top: -1rem; }
+  .sobre > div { padding-top: 0; }
   .cabecalho nav a { font-size: .9375rem; }
+}
+
+@media (max-width: 350px) {
+  .cabecalho nav { gap: .8rem; }
+  .cabecalho nav a { font-size: .8125rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
