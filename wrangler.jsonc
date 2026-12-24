@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "site-mariana",
+  "main": "servidor/index.js",
+  "compatibility_date": "2026-12-15",
+  "send_metrics": false,
+  // Só vai ao ar o que o .assetsignore libera
+  "assets": { "directory": ".", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    {
+      "binding": "BANCO",
+      "database_name": "site-mariana",
+      // Trocar pelo id verdadeiro na etapa de publicação
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "banco/migracoes"
+    }
+  ]
+}
