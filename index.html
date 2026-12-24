@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mari | Manicure</title>
+  <meta name="description" content="Veja os trabalhos da Mari, manicure, e saiba como pedir um horário.">
+  <meta name="theme-color" content="#0a2312">
+  <link rel="icon" href="assets/marca.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fontes/playball.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="cabecalho">
+    <a class="marca" href="#inicio" aria-label="Mari, página inicial">
+      <!-- Unha amendoada com a nervura de uma folha -->
+      <svg viewBox="0 0 32 40" width="32" height="40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 2C23 9 28 17 28 26c0 8-5 12-12 12S4 34 4 26C4 17 9 9 16 2Z"/>
+        <path d="M16 12v26M16 21l6-5M16 21l-6-5M16 29l7-6M16 29l-7-6"/>
+      </svg>
+    </a>
+    <nav aria-label="Principal">
+      <a href="#inicio" aria-current="page">Início</a>
+      <a href="#trabalhos">Trabalhos</a>
+      <a href="#agendar">Como agendar</a>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+    <div class="folhagem">
+    <section class="capa" id="inicio">
+      <h1><span>Nas mãos da</span> Mari</h1>
+      <a class="botao" href="#agendar">Pedir um horário</a>
+    </section>
+
+    <section class="trabalhos" id="trabalhos" aria-label="Trabalhos da Mari">
+      <div class="carrossel" data-carrossel>
+        <ul class="trilho">
+          <li><img src="assets/fotos/vermelho-marmorizado.jpg" width="1600" height="1200" alt="Unhas vermelhas com efeito marmorizado, brilho e uma pedrinha"></li>
+          <li><img src="assets/fotos/francesinha-brilho.jpg" style="--foco: 30%" width="900" height="1600" alt="Francesinha pontuda com fundo cintilante"></li>
+          <li><img src="assets/fotos/vinho-espiral.jpg" style="--foco: 25%" width="900" height="1600" alt="Unhas vinho com espirais desenhadas"></li>
+          <li><img src="assets/fotos/bordo-estrela.jpg" width="1200" height="1600" alt="Unhas bordô e rosa com uma estrela desenhada"></li>
+          <li><img src="assets/fotos/rosa-metalizado.jpg" style="--foco: 0%" width="900" height="1600" alt="Unhas quadradas em rosa metalizado"></li>
+          <li><img src="assets/fotos/coral-sol.jpg" width="1500" height="2000" alt="Unhas coral e brancas com sóis e espirais dourados"></li>
+          <li><img src="assets/fotos/verde-folha.jpg" style="--foco: 0%" width="900" height="1600" alt="Unhas amendoadas em verde"></li>
+          <li><img src="assets/fotos/francesinha-vermelha.jpg" width="1500" height="2000" alt="Unhas vermelhas e francesinha com folhas vermelhas pintadas"></li>
+        </ul>
+      </div>
+      <button class="pausar" type="button" data-pausar hidden>Pausar fotos</button>
+    </section>
+    </div>
+
+    <section class="agendar" id="agendar">
+      <h2>Lorem ipsum dolor sit amet</h2>
+      <ol>
+        <li><strong>Consectetur adipiscing elit.</strong> Sed do eiusmod tempor incididunt ut labore et dolore.</li>
+        <li><strong>Ut enim ad minim veniam.</strong> Quis nostrud exercitation ullamco laboris nisi.</li>
+        <li><strong>Ut aliquip ex ea commodo.</strong> Magna aliqua, consectetur adipiscing elit sed do.</li>
+      </ol>
+      <p class="aviso">Lorem ipsum dolor sit amet consectetur.</p>
+    </section>
+  </main>
+
+  <footer class="rodape">Mari, manicure</footer>
+
+  <script src="js/carrossel.js" defer></script>
+</body>
+</html>
