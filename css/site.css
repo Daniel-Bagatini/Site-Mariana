@@ -18,7 +18,7 @@ body {
 }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--esmalte); outline-offset: 4px; }
-.cabecalho :focus-visible, .folhagem :focus-visible { outline-color: var(--branco); }
+.cabecalho :focus-visible, .folhagem :focus-visible, .rodape :focus-visible { outline-color: var(--branco); }
 
 .pular {
   position: absolute; left: 1rem; top: -5rem; z-index: 5;
@@ -130,15 +130,29 @@ a { color: inherit; }
   .trilho li:hover img { transform: rotate(var(--angulo, 0deg)) scale(1.1); }
 }
 
-/* Abertura: as fotos caem sobre as folhas, uma vez. Só as primeiras, que são as que cabem na tela.
+/* Abertura: as fotos caem sobre as folhas, uma vez. Valem as 12 primeiras, contando as cópias do
+   carrossel: é o que cabe em um monitor bem largo. Foto visível fora da conta apareceria antes das outras.
    A animação fica na imagem, e não no li, porque o carrossel mede a posição de cada li. */
 @media (prefers-reduced-motion: no-preference) {
-  .trilho li:nth-child(-n+7) img { animation: cair .55s cubic-bezier(.2, .7, .2, 1) backwards; }
-  .trilho li:nth-child(3) img { animation-delay: .07s; }
-  .trilho li:nth-child(4) img { animation-delay: .14s; }
-  .trilho li:nth-child(5) img { animation-delay: .21s; }
-  .trilho li:nth-child(6) img { animation-delay: .28s; }
-  .trilho li:nth-child(7) img { animation-delay: .35s; }
+  .trilho li:nth-child(-n+12) img {
+    /* .725s é a queda de cada foto; .175s, a espera entre uma e a próxima */
+    animation: cair .725s calc(var(--ordem, 0) * .175s) cubic-bezier(.2, .7, .2, 1) backwards;
+  }
+  .trilho li:nth-child(2) { --ordem: 1; }
+  .trilho li:nth-child(3) { --ordem: 2; }
+  .trilho li:nth-child(4) { --ordem: 3; }
+  .trilho li:nth-child(5) { --ordem: 4; }
+  .trilho li:nth-child(6) { --ordem: 5; }
+  .trilho li:nth-child(7) { --ordem: 6; }
+  .trilho li:nth-child(8) { --ordem: 7; }
+  .trilho li:nth-child(9) { --ordem: 8; }
+  .trilho li:nth-child(10) { --ordem: 9; }
+  .trilho li:nth-child(11) { --ordem: 10; }
+  .trilho li:nth-child(12) { --ordem: 11; }
+}
+/* No celular cabem no máximo 4: animar as que ninguém vê só gastaria memória */
+@media (max-width: 640px) {
+  .trilho li:nth-child(n+5) img { animation: none; }
 }
 @keyframes cair {
   from { opacity: 0; transform: translateY(-2.5rem) rotate(calc(var(--angulo, 0deg) + 14deg)) scale(1.3); }
@@ -219,20 +233,22 @@ a { color: inherit; }
 /* Esmalte: o serviço e a semana escolhidos são pintados da base até a ponta da unha.
    Os botões fazem o mesmo quando o mouse passa por cima, cada um com a sua cor (--tinta).
    A tinta (::before) espera escondida à esquerda e só desliza, o que é leve para o celular. */
-.servico, .semana, .solicitar, .whatsapp { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--unha); }
-.servico::before, .semana::before, .solicitar::before, .whatsapp::before {
+.servico, .semana, .solicitar, .whatsapp, .instagram { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--unha); }
+.servico::before, .semana::before, .solicitar::before, .whatsapp::before, .instagram::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   border-radius: inherit; background: var(--tinta, var(--esmalte));
   transform: translateX(-101%); transition: transform var(--pintar);
 }
 .servico:has(:checked)::before, .semana[aria-pressed="true"]::before { transform: none; }
-.servico, .dia, .agenda .hora, .whatsapp { transition: color .2s; }
+.servico, .dia, .agenda .hora, .whatsapp, .instagram { transition: color .2s; }
 .solicitar { --tinta: var(--mata); }
 .whatsapp { --tinta: var(--folha); }
+.instagram { --tinta: var(--branco); }
 /* Só com mouse: no celular, a cor ficaria presa depois do toque */
 @media (hover: hover) {
-  .solicitar:enabled:hover::before, .whatsapp:hover::before { transform: none; }
+  .solicitar:enabled:hover::before, .whatsapp:hover::before, .instagram:hover::before { transform: none; }
   .whatsapp:hover { color: var(--branco); }
+  .instagram:hover { color: var(--mata); }
 }
 
 .servicos { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -389,7 +405,24 @@ a { color: inherit; }
 .duvidas-aviso { flex-basis: 100%; }
 .duvidas-aviso:empty { display: none; }
 
-.rodape { padding: 2rem var(--margem); background: var(--mata); color: var(--branco); text-align: center; }
+/* Rodapé: a página termina na mesma folhagem em que começou */
+.rodape {
+  display: grid; justify-items: center; gap: 1.5rem; padding: 3.5rem var(--margem) 1.25rem;
+  background: linear-gradient(rgb(4 20 9 / .55), rgb(4 20 9 / .88)), var(--mata) url("../assets/leves/folhagem.webp") 50% 60% / cover;
+  color: var(--branco); text-align: center;
+}
+.rodape-nome { margin: 0; font: 400 clamp(2.5rem, 6vw, 4rem)/1.1 "Playball", cursive; }
+.instagram {
+  display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 2.5rem .8rem 1.3rem;
+  box-shadow: inset 0 0 0 2px var(--branco); font-weight: 600; text-decoration: none;
+}
+.instagram svg { flex: none; width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.credito {
+  justify-self: end; display: inline-flex; align-items: center; gap: .45rem; margin-top: 1.5rem; padding: .5rem 0;
+  font-size: .875rem; text-decoration: none;
+}
+.credito svg { flex: none; width: 1.1rem; fill: currentColor; }
+.credito:hover { text-decoration: underline; text-underline-offset: .25em; }
 
 @media (max-width: 1100px) {
   .agenda-corpo { grid-template: "folhinha servicos" "horarios horarios" / minmax(0, 23rem) minmax(0, 20rem); justify-content: start; }
@@ -408,6 +441,7 @@ a { color: inherit; }
   .folhagem { background-image:
     linear-gradient(rgb(4 20 9 / .6), rgb(4 20 9 / .12) 18rem),
     url("../assets/leves/folhagem-celular.webp"); }
+  .rodape { background-image: linear-gradient(rgb(4 20 9 / .55), rgb(4 20 9 / .88)), url("../assets/leves/folhagem-celular.webp"); }
   .cabecalho { padding-block: 1rem; }
   .sobre { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
   .sobre img { margin-top: -1rem; }
@@ -422,7 +456,7 @@ a { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .trilho img, .botao, .servico, .dia, .agenda .hora, .whatsapp,
-  .servico::before, .semana::before, .solicitar::before, .whatsapp::before { transition: none; }
+  .trilho img, .botao, .servico, .dia, .agenda .hora, .whatsapp, .instagram,
+  .servico::before, .semana::before, .solicitar::before, .whatsapp::before, .instagram::before { transition: none; }
   .duracao::before, .selo * { animation: none; }
 }
