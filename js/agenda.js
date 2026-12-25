@@ -102,6 +102,11 @@
     return m ? `${h}h${doisDigitos(m)}` : `${h} ${h === 1 ? "hora" : "horas"}`;
   }
 
+  // A API manda centavos (4550), e a tela mostra reais ("R$ 45,50").
+  // Preço que a Mari ainda não definiu no painel chega vazio (null). Zero é diferente: é de graça mesmo.
+  const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  const precoPorExtenso = (centavos) => (centavos === null ? "preço a combinar" : moeda.format(centavos / 100));
+
   function desenharServicos() {
     listaServicos.replaceChildren(...site.servicos.map((s) => {
       const opcao = criar("label", "servico");
@@ -113,7 +118,9 @@
         servico = s;
         buscarHorarios();
       });
-      opcao.append(radio, criar("b", "", s.nome), criar("small", "", duracaoPorExtenso(s.duracaoMin)));
+      const detalhes = criar("small");
+      detalhes.append(criar("span", "", duracaoPorExtenso(s.duracaoMin)), " ", criar("span", "preco", precoPorExtenso(s.precoCentavos)));
+      opcao.append(radio, criar("b", "", s.nome), detalhes);
       return opcao;
     }));
   }
@@ -279,7 +286,8 @@
   const escolhaPorExtenso = () =>
     `${DIAS[escolha.dia.getDay()]}, ${diaDoMes(escolha.dia)}, ` +
     `das\u00a0${semZero(escolha.hora)}\u00a0às\u00a0${semZero(somarMinutos(escolha.hora, servico.duracaoMin))}`;
-  const servicoPorExtenso = () => `${servico.nome}, ${duracaoPorExtenso(servico.duracaoMin)}`;
+  const servicoPorExtenso = () =>
+    `${servico.nome}, ${duracaoPorExtenso(servico.duracaoMin)}, ${precoPorExtenso(servico.precoCentavos)}`;
 
   function desenharResumo(aviso = "") {
     resumo.replaceChildren();

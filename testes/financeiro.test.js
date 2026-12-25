@@ -114,8 +114,17 @@ describe("o financeiro é só da Mari", () => {
     ]) assert.equal((await api.chamar(metodo, `/api/painel${caminho}`, corpo, { origin: ORIGEM })).status, 401, caminho);
   });
 
-  test("o site aberto não mostra preços, e o pedido não escolhe o valor", async () => {
-    assert.doesNotMatch((await api.chamar("GET", "/api/site")).texto, /preco|valor|4550/i);
+  test("o site mostra o preço que está no painel, e o preço vazio continua vazio", async () => {
+    const precos = async () => (await api.chamar("GET", "/api/site")).dados.servicos.map((s) => [s.id, s.precoCentavos]);
+    const antes = await precos();
+    assert.deepEqual(antes.slice(0, 2), [[1, 4550], [2, null]]);
+    // Mudou no painel, mudou no site
+    await api.mari("PUT", "/servicos/2", { nome: "Médio", duracaoMin: 60, precoCentavos: 8000, ativo: true });
+    assert.deepEqual((await precos())[1], [2, 8000]);
+  });
+
+  test("o site aberto não mostra ganhos, e o pedido não escolhe o valor", async () => {
+    assert.doesNotMatch((await api.chamar("GET", "/api/site")).texto, /valor|ganho|despesa/i);
     await api.chamar("POST", "/api/pedidos", pedido({ servico: 1, valorCentavos: 1, preco_centavos: 1 }));
     assert.equal((await resumo(futuro)).agendamentos[0].valorCentavos, 4550);
   });

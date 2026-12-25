@@ -259,7 +259,10 @@ a { color: inherit; }
 }
 .servico input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .servico b { display: block; font-weight: 600; }
-.servico small { font-size: .9375rem; }
+/* Duração à esquerda e preço à direita, para comparar os preços em coluna */
+.servico small { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: .75rem; margin-top: .15rem; font-size: .9375rem; }
+.preco { font-weight: 600; font-variant-numeric: tabular-nums; }
+.preco::first-letter { text-transform: uppercase; } /* "preço a combinar" vem em minúscula, para servir no meio das frases */
 .servico:has(:checked) { color: var(--branco); }
 .servico:has(:focus-visible) { outline: 3px solid var(--esmalte); outline-offset: 3px; }
 @media (hover: hover) {

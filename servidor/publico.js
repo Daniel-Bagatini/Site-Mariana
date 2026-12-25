@@ -11,7 +11,7 @@ import {
 export async function verSite({ banco, env }) {
   const [configuracao, servicos] = await Promise.all([
     lerConfiguracao(banco),
-    banco.prepare("SELECT id, nome, duracao_min FROM servicos WHERE ativo = 1 ORDER BY id").all(),
+    banco.prepare("SELECT id, nome, duracao_min, preco_centavos FROM servicos WHERE ativo = 1 ORDER BY id").all(),
   ]);
   const hoje = agoraEmSaoPaulo().data;
   return {
@@ -20,7 +20,10 @@ export async function verSite({ banco, env }) {
     whatsapp: configuracao.whatsapp,
     turnstile: env.TURNSTILE_CHAVE_DO_SITE,
     prazoCancelamentoHoras: configuracao.prazo_cancelamento_horas,
-    servicos: servicos.results.map((s) => ({ id: s.id, nome: s.nome, duracaoMin: s.duracao_min })),
+    // O preço vai como está: vazio (null) quer dizer que a Mari ainda não decidiu, e a tela resolve como mostrar
+    servicos: servicos.results.map((s) => ({
+      id: s.id, nome: s.nome, duracaoMin: s.duracao_min, precoCentavos: s.preco_centavos,
+    })),
   };
 }
 
