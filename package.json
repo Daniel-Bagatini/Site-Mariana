@@ -6,10 +6,15 @@
     "dev": "wrangler dev --port 8787",
     "banco:local": "wrangler d1 migrations apply site-mariana --local",
     "banco:dados": "wrangler d1 execute site-mariana --local --file banco/dados-iniciais.sql",
+    "convite": "node ferramentas/convite.js",
     "teste": "node --test testes/*.test.js"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "miniflare": "^5.20261217.1",
     "wrangler": "^4.177.0"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^14.2.1"
   }
 }

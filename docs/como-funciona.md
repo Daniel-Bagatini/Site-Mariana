@@ -7,6 +7,7 @@ Guia para revisar o projeto depois. Explica as ideias; os detalhes estão coment
 | Parte | Onde roda | Pasta |
 |---|---|---|
 | **Site**: o que a cliente vê | No navegador dela | `index.html`, `css/`, `js/` |
+| **Painel**: o que a Mari usa | No navegador dela, só com login | `painel/` |
 | **API**: confere e responde | Na Cloudflare (Workers) | `servidor/` |
 | **Banco**: guarda tudo | Na Cloudflare (D1, que é um SQLite) | `banco/` |
 
@@ -95,13 +96,56 @@ que um nome contenha um programa (*XSS*).
 O navegador recebe um código da Cloudflare dizendo que ali há uma pessoa. O servidor confirma esse
 código com a Cloudflare antes de gravar. Cada código vale uma vez.
 
+## Como o painel fica fechado
+
+Saber o endereço não basta. Há duas portas, e as duas ficam no servidor:
+
+1. **A página** (`servidor/paginas.js`): sem login, qualquer endereço em `/painel` leva à tela de entrada.
+2. **Os dados** (`exigirMari`, em `servidor/sessao.js`): cada chamada a `/api/painel/...` confere o login
+   de novo. Esta é a que importa: mesmo com os arquivos do painel em mãos, não viria dado nenhum.
+
+### Passkey: entrar sem senha
+
+```mermaid
+sequenceDiagram
+  participant M as Celular da Mari
+  participant A as Servidor
+  M->>A: quero entrar
+  A-->>M: desafio (número sorteado, vale uma vez)
+  M->>M: pede a digital e assina o desafio com a chave secreta
+  M->>A: assinatura
+  A->>A: confere com a chave pública guardada
+  A-->>M: cookie da sessão, por 30 dias
+```
+
+A chave secreta nunca sai do aparelho (ou da conta Google que a sincroniza). O servidor guarda só a chave
+pública, que confere assinaturas mas não as cria. Por isso não há senha para vazar, adivinhar ou digitar em
+um site falso: a passkey só funciona no endereço em que foi criada. É também por isso que **trocar o
+domínio do site obriga a cadastrar os aparelhos de novo**.
+
+### Convite
+Como um aparelho novo prova que é da Mari? Com um código sorteado, que vale uma vez e tem prazo. Sem
+convite, o servidor nem começa o cadastro.
+
+### Sessão e cookie
+Depois da passkey, o navegador guarda um código em um cookie. `HttpOnly` impede scripts de lerem;
+`Secure` exige HTTPS; `SameSite` e a conferência de origem impedem outro site de agir em nome da Mari
+(*CSRF*). O banco guarda só o resumo (*hash*) do código.
+
+### Celular perdido
+Em Ajustes > Aparelhos com acesso, remover o aparelho apaga a chave e derruba a sessão na hora.
+
 ## Onde mexer
 
 | Quero mudar | Arquivo |
 |---|---|
-| Cores, tamanhos, layout | `css/site.css` |
+| Cores e fontes, do site e do painel | `css/base.css` |
+| Tamanhos e layout do site | `css/site.css` |
 | Comportamento da agenda | `js/agenda.js` |
 | Regra de quais horários aparecem | `servidor/horarios.js` |
+| Telas do painel | `painel/painel.js` e `painel/painel.css` |
+| Mensagens prontas do WhatsApp | `MENSAGENS`, em `painel/painel.js` |
+| Login e aparelhos | `servidor/acesso.js` |
 | O que é aceito em cada campo | `servidor/validacao.js` |
 | Endereços da API | `servidor/index.js` |
 | Tabelas e gatilhos | nova migração em `banco/migracoes/` |

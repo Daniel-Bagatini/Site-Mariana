@@ -2,7 +2,7 @@
 import {
   buscarServico, gravarLancamentoDaMari, lerConfiguracao, traduzirErroDoBanco,
 } from "./agendamentos.js";
-import { paraHora } from "./horarios.js";
+import { agoraEmSaoPaulo, paraHora, somarDias } from "./horarios.js";
 import {
   ErroDoPedido, invalido, lerJson, validarData, validarHora, validarInteiro, validarServico, validarTelefone,
   validarTexto,
@@ -67,27 +67,38 @@ export async function mudarSituacao({ banco, request, id }) {
 }
 
 // ---- Folgas ----
+/** Só de hoje em diante: as que passaram não interessam mais. */
 export async function listarFolgas({ banco }) {
-  const { results } = await banco.prepare("SELECT * FROM folgas ORDER BY data, inicio_min").all();
+  const { results } = await banco.prepare("SELECT * FROM folgas WHERE data >= ? ORDER BY data, inicio_min")
+    .bind(agoraEmSaoPaulo().data).all();
   return { folgas: results.map((f) => ({ id: f.id, data: f.data, inicio: paraHora(f.inicio_min), fim: paraHora(f.fim_min) })) };
 }
 
-/** Sem início e fim, vale o dia inteiro. Avisa quantos agendamentos já existem no período. */
+/**
+ * Um dia ou vários seguidos (`ate`, para férias). Sem início e fim, vale o dia inteiro.
+ * Não cancela nada: só avisa quantos agendamentos já existem no período.
+ */
 export async function criarFolga({ banco, request }) {
   const corpo = await lerJson(request);
   const data = validarData(corpo.data);
+  const ate = corpo.ate === undefined ? data : validarData(corpo.ate, "Data final");
   const diaInteiro = corpo.inicio === undefined && corpo.fim === undefined;
   const inicio = diaInteiro ? 0 : validarHora(corpo.inicio, "Início");
   const fim = diaInteiro ? 1440 : validarHora(corpo.fim, "Fim", true);
   if (inicio >= fim) throw invalido("O fim precisa ser depois do início.");
-  const [gravada, marcados] = await banco.batch([
-    banco.prepare("INSERT INTO folgas (data, inicio_min, fim_min) VALUES (?, ?, ?)").bind(data, inicio, fim),
+  if (ate < data) throw invalido("A data final precisa ser depois da inicial.");
+  if (ate > somarDias(data, 89)) throw invalido("Marque no máximo 90 dias por vez.");
+
+  const dias = [];
+  for (let d = data; d <= ate; d = somarDias(d, 1)) dias.push(d);
+  const resultados = await banco.batch([
+    ...dias.map((d) => banco.prepare("INSERT OR IGNORE INTO folgas (data, inicio_min, fim_min) VALUES (?, ?, ?)").bind(d, inicio, fim)),
     banco.prepare(
       `SELECT COUNT(*) AS total FROM agendamentos
-       WHERE data = ? AND situacao IN ('pendente', 'confirmado') AND inicio_min < ? AND fim_min > ?`,
-    ).bind(data, fim, inicio),
+       WHERE data BETWEEN ? AND ? AND situacao IN ('pendente', 'confirmado') AND inicio_min < ? AND fim_min > ?`,
+    ).bind(data, ate, fim, inicio),
   ]);
-  return { id: gravada.meta.last_row_id, agendamentosNoPeriodo: marcados.results[0].total };
+  return { dias: dias.length, agendamentosNoPeriodo: resultados.at(-1).results[0].total };
 }
 
 export async function apagarFolga({ banco, id }) {

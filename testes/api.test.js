@@ -42,7 +42,7 @@ describe("painel fechado", () => {
   ];
   test("sem sessão, com sessão inventada ou vencida, nada responde", async () => {
     const { resumir } = await import("../servidor/sessao.js");
-    await api.banco.prepare("INSERT OR REPLACE INTO sessoes VALUES (?, '2020-01-01T00:00:00Z')").bind(await resumir("vencida")).run();
+    await api.banco.prepare("INSERT OR REPLACE INTO sessoes VALUES (?, 1, '2020-01-01T00:00:00Z')").bind(await resumir("vencida")).run();
     for (const [metodo, caminho, corpo] of rotas) {
       for (const cookie of ["", "__Host-sessao=inventada", "__Host-sessao=vencida"]) {
         const r = await api.chamar(metodo, `/api/painel${caminho}`, corpo, { cookie, origin: ORIGEM });
@@ -125,13 +125,24 @@ describe("horários livres", () => {
   });
 
   test("folga fecha o dia inteiro ou só um período, e reabre", async () => {
-    const { dados } = await api.mari("POST", "/folgas", { data: dia });
+    await api.mari("POST", "/folgas", { data: dia });
     assert.deepEqual(await api.livres(1, dia), []);
     assert.equal((await pedir()).status, 409);
-    await api.mari("DELETE", `/folgas/${dados.id}`);
+    const { folgas } = (await api.mari("GET", "/folgas")).dados;
+    assert.deepEqual([folgas.length, folgas[0].data], [1, dia]);
+    await api.mari("DELETE", `/folgas/${folgas[0].id}`);
     await api.mari("POST", "/folgas", { data: dia, inicio: "12:00", fim: "24:00" });
     assert.equal((await api.livres(1, dia)).at(-1), "11:30");
   });
+});
+
+test("folga de vários dias, sem repetir e com limite", async () => {
+  await api.mari("POST", "/folgas", { data: dia });
+  const r = await api.mari("POST", "/folgas", { data: dia, ate: somarDias(dia, 6) });
+  assert.equal(r.dados.dias, 7);
+  assert.equal((await api.mari("GET", "/folgas")).dados.folgas.length, 7);
+  assert.equal((await api.mari("POST", "/folgas", { data: dia, ate: somarDias(dia, -1) })).status, 400);
+  assert.equal((await api.mari("POST", "/folgas", { data: dia, ate: somarDias(dia, 90) })).status, 400);
 });
 
 describe("validação do pedido", () => {

@@ -23,9 +23,19 @@ Precisa do Node.js 22.19 ou mais novo. Na primeira vez:
 
 Depois, `npm run dev` abre o site em http://localhost:8787 e `npm run teste` roda os testes.
 
+## Painel da Mari
+
+Fica em `/painel`, sem link no site. Só entra um aparelho cadastrado, com digital, rosto ou bloqueio de tela. Para cadastrar o primeiro:
+
+1. Com o `npm run dev` ligado, rode `npm run convite` em outro terminal
+2. Abra no Chrome o link que aparecer. Ele vale uma vez, por 24 horas
+
+Quem abrir o link ganha acesso ao painel: não o publique. Os próximos aparelhos podem ser cadastrados em Ajustes > Aparelhos com acesso. Se a Mari perder todos, `npm run convite -- --remover-acessos` tira o acesso antigo e cria um convite novo.
+
 ## API
 
-- `servidor/`: a API. `publico.js` é a parte aberta e `painel.js`, a da Mari, que exige login.
+- `servidor/`: a API. `publico.js` é a parte aberta; `painel.js`, a da Mari, que exige login; `acesso.js` e `sessao.js`, o login; `paginas.js` protege as páginas do painel.
+- `painel/`: as telas do painel.
 - `banco/migracoes/`: estrutura do banco. Depois de publicada, uma migração não se edita: cria-se outra.
 - `.assetsignore`: lista o que vai ao ar. Arquivo novo na raiz fica de fora até ser liberado ali.
 
