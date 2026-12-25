@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8787",
+    "dev": "node ferramentas/montar.js --vigiar",
     "banco:local": "wrangler d1 migrations apply site-mariana --local",
     "banco:dados": "wrangler d1 execute site-mariana --local --file banco/dados-iniciais.sql",
     "convite": "node ferramentas/convite.js",
+    "publicar": "node ferramentas/montar.js && wrangler pages deploy --branch main",
     "teste": "node --test testes/*.test.js"
   },
   "devDependencies": {

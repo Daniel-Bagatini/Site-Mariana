@@ -1,17 +1,23 @@
+// Configuração do Cloudflare Pages. Quando publicado, este arquivo manda: o que for mudado só no
+// site da Cloudflare é trocado pelo que está aqui na publicação seguinte.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "site-mariana",
-  "main": "servidor/index.js",
+  "name": "nasmaosdamari",
   "compatibility_date": "2026-12-15",
   "send_metrics": false,
-  // Só vai ao ar o que o .assetsignore libera
-  "assets": { "directory": ".", "binding": "ARQUIVOS", "run_worker_first": ["/api/*", "/painel", "/painel/*"] },
+  // Pasta gerada por ferramentas/montar.js, só com o que pode ir ao ar
+  "pages_build_output_dir": "publicar",
+  // Informações públicas. No computador, valem as do .dev.vars. Segredos nunca entram aqui.
+  "vars": {
+    "ENDERECO": "nasmaosdamari.pages.dev",
+    "TURNSTILE_CHAVE_DO_SITE": "0x4AAAAAAHAm8PUC_AcsA9xV"
+  },
   "d1_databases": [
     {
       "binding": "BANCO",
       "database_name": "site-mariana",
-      // Trocar pelo id verdadeiro na etapa de publicação
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Só identifica o banco: sem entrar na conta da Cloudflare, não dá acesso a nada
+      "database_id": "9aef8890-1f6c-413d-8756-cff40e6d618f",
       "migrations_dir": "banco/migracoes"
     }
   ]

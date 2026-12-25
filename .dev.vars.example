@@ -2,3 +2,4 @@
 # Chaves públicas de TESTE da Cloudflare: aprovam qualquer pedido. Só para uso local.
 TURNSTILE_CHAVE_DO_SITE=1x00000000000000000000AA
 TURNSTILE_SEGREDO=1x0000000000000000000000000000000AA
+ENDERECO=localhost

@@ -1,11 +1,21 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { criarAparelho } from "./aparelho.js";
 import { ORIGEM, subirApi } from "./apoio.js";
 
-let api;
-before(async () => { api = await subirApi(); });
-after(() => api.fechar());
+let api, pasta;
+before(async () => {
+  api = await subirApi();
+  pasta = await mkdtemp(join(tmpdir(), "publicar-"));
+});
+after(async () => {
+  await api.fechar();
+  await rm(pasta, { recursive: true, force: true });
+});
 
 const acesso = (caminho, corpo, origin = ORIGEM) => api.chamar("POST", `/api/acesso/${caminho}`, corpo, { origin });
 const novoConvite = async () => (await api.mari("POST", "/convites")).dados.codigo;
@@ -36,14 +46,43 @@ describe("páginas", () => {
   test("com login o painel abre, fora do Google e sem poder ser embutido em outro site", async () => {
     const r = await api.pagina("/painel/", "__Host-sessao=codigo-de-teste");
     assert.equal(r.status, 200);
+    assert.match(await r.text(), /<title>Painel da Mari/);
     assert.match(r.headers.get("x-robots-tag"), /noindex/);
     assert.match(r.headers.get("content-security-policy"), /frame-ancestors 'none'/);
     assert.equal(r.headers.get("cache-control"), "no-store");
     assert.equal((await api.pagina("/painel/", "__Host-sessao=codigo-de-teste", "POST")).status, 405);
   });
 
+  test("os arquivos fechados do painel não vão para a pasta pública", async () => {
+    execFileSync(process.execPath, ["ferramentas/montar.js", "--destino", pasta]);
+    const arquivos = await readdir(pasta, { recursive: true });
+    assert.deepEqual(arquivos.filter((a) => a.startsWith("painel")).map((a) => a.replace("\\", "/")).sort(),
+      ["painel", "painel/comum.js", "painel/entrar.html", "painel/entrar.js", "painel/painel.css"]);
+    assert.deepEqual(arquivos.filter((a) => !/[\\/]/.test(a)).sort(),
+      ["404.html", "_routes.json", "_worker.js", "assets", "css", "index.html", "js", "painel"]);
+  });
+
   test("a tela de entrada é aberta", async () => {
     assert.equal((await api.pagina("/painel/entrar")).status, 200);
+  });
+
+  test("fora do painel, só a página inicial é entregue", async () => {
+    assert.equal(await (await api.pagina("/")).text(), "arquivo /");
+    for (const caminho of ["/%70ainel/", "//painel/", "/PAINEL/", "/painel.html", "/painel%2Findex.html", "/_worker.js", "/servidor/index.js", "/.dev.vars"]) {
+      assert.equal(await (await api.pagina(caminho)).text(), "arquivo /nao-encontrado", caminho);
+    }
+  });
+
+  test("endereço de versão antiga leva ao oficial", async () => {
+    const publicado = await subirApi({ endereco: "mari.example" });
+    try {
+      for (const caminho of ["/", "/painel/", "/api/site"]) {
+        const r = await publicado.pagina(caminho);
+        assert.deepEqual([r.status, r.headers.get("location")], [308, `http://mari.example${caminho}`]);
+      }
+    } finally {
+      await publicado.fechar();
+    }
   });
 });
 

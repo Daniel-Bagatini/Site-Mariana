@@ -1,5 +1,6 @@
 node_modules/
 .wrangler/
+publicar/
 
 # Segredos: nunca vão para o repositório
 .dev.vars
