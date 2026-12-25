@@ -304,7 +304,7 @@ function formularioDeServico(s) {
     campo("Nome", { name: "nome", required: true, minLength: 2, maxLength: 60, value: s?.nome ?? "" }),
     campo("Duração em minutos", { name: "duracao", type: "number", required: true, min: 5, max: 720, step: 5, value: s?.duracaoMin ?? 60 }),
     campoDeReais("Preço em reais", { name: "preco", value: paraCampo(s?.precoCentavos) }),
-    criar("p", "nota", "O preço só aparece aqui no painel, para calcular seus ganhos. Se você mudar, o preço novo vale para os próximos horários e completa os que estavam sem valor."),
+    criar("p", "nota", "As clientes veem este preço no site. Se ficar vazio, lá aparece \"Preço a combinar\". Ele também calcula seus ganhos: se você mudar, o preço novo vale para os próximos horários e completa os que estavam sem valor."),
     campo("Aparece no site", { name: "ativo", type: "checkbox", checked: s?.ativo ?? true }),
   ], s ? "Salvar" : "Adicionar serviço", async (c) => {
     const corpo = { nome: c.nome.value, duracaoMin: c.duracao.valueAsNumber, precoCentavos: lerReais(c.preco.value), ativo: c.ativo.checked };

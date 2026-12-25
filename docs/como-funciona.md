@@ -139,7 +139,12 @@ para chamar no WhatsApp, e o motivo aparece em `npx wrangler pages deployment ta
   o passado, só completa os que estavam sem valor. A Mari pode corrigir o valor de cada atendimento.
 - **Ganho por fora** é um serviço que a Mari fez sem passar pela agenda. Fica em uma tabela própria (`ganhos`),
   porque não ocupa horário, e soma nos ganhos e nos trabalhos do mesmo tipo.
-- Lucro = ganhos menos despesas. O site aberto nunca mostra preços.
+- Lucro = ganhos menos despesas. O site aberto mostra o preço de cada serviço, mas nunca ganhos ou despesas.
+- **Preço vazio não é preço zero.** Enquanto a Mari não define o preço, o banco guarda `NULL`, e o site mostra
+  "Preço a combinar" (`precoPorExtenso`, em `js/agenda.js`). Se gravássemos 0, o painel entenderia que o serviço foi de graça e não
+  completaria o valor dos atendimentos quando ela decidisse o preço.
+- O preço que a cliente vê não volta no pedido: o servidor busca o valor no banco (`gravar`, em
+  `servidor/agendamentos.js`). Assim, ninguém escolhe quanto vai pagar alterando a página.
 - Dinheiro é guardado em **centavos**, como número inteiro. Em computador, `0.1 + 0.2` dá
   `0.30000000000000004`; com inteiros, a conta é exata.
 
@@ -265,6 +270,7 @@ flowchart LR
 | Tamanhos, layout e animações do site | `css/site.css` |
 | Tamanho e qualidade das fotos, e prévia do WhatsApp | `ferramentas/imagens.js` |
 | Comportamento da agenda | `js/agenda.js` |
+| Preço de cada serviço | no painel, em Ajustes > Serviços |
 | Endereço, mapa e ângulo do Street View | seção `localizacao`, no `index.html` |
 | Quando o mapa começa a carregar | `PERTO`, em `js/local.js` |
 | Regra de quais horários aparecem | `servidor/horarios.js` |
