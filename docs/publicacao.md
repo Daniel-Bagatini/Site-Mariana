@@ -59,5 +59,5 @@ O aviso "O envio de pedidos está com um problema agora" costuma ser a chave sec
 ## Trocar para um domínio próprio
 
 1. Adicionar o domínio ao projeto, no site da Cloudflare, e ao widget do Turnstile.
-2. Trocar `ENDERECO` no `wrangler.jsonc` e publicar. O endereço antigo passa a levar ao novo.
+2. Trocar `ENDERECO` no `wrangler.jsonc` e o endereço nas linhas `og:` do `index.html`, e publicar. O endereço antigo passa a levar ao novo.
 3. Rodar `npm run convite -- --site https://DOMINIO --remover-acessos` e cadastrar os aparelhos de novo: a passkey só funciona no endereço em que foi criada.

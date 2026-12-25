@@ -16,7 +16,9 @@ const { values } = parseArgs({
 });
 const DESTINO = values.destino;
 const DO_SITE = [
-  "index.html", "404.html", "css", "js", "assets",
+  "index.html", "404.html", "css", "js",
+  // As fotos e o fundo originais são pesados e ficam de fora: vão as cópias feitas por ferramentas/imagens.js
+  "assets/fontes", "assets/leves", "assets/marca.svg",
   // Do painel, só o que a tela de entrada usa. O resto vai dentro do servidor (veja servidor/paginas.js).
   "painel/entrar.html", "painel/entrar.js", "painel/comum.js", "painel/painel.css",
 ];

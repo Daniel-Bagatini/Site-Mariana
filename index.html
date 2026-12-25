@@ -6,8 +6,21 @@
   <title>Mari | Manicure</title>
   <meta name="description" content="Veja os trabalhos da Mari, manicure, e saiba como pedir um horário.">
   <meta name="theme-color" content="#0a2312">
+  <!-- Prévia do link no WhatsApp e nas redes. Aqui o endereço precisa ser completo: ao trocar de domínio, troque também. -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://nasmaosdamari.pages.dev/">
+  <meta property="og:title" content="Nas mãos da Mari">
+  <meta property="og:description" content="Veja os trabalhos da Mari, manicure, e peça seu horário.">
+  <meta property="og:image" content="https://nasmaosdamari.pages.dev/assets/leves/previa.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nas mãos da Mari, com duas fotos de unhas sobre folhas verdes">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/marca.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fontes/playball.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/leves/folhagem-celular.webp" as="image" media="(max-width: 640px)">
+  <link rel="preload" href="assets/leves/folhagem.webp" as="image" media="(min-width: 640.02px)">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/site.css">
 </head>
@@ -15,13 +28,6 @@
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="cabecalho">
-    <a class="marca" href="#inicio" aria-label="Mari, página inicial">
-      <!-- Unha amendoada com a nervura de uma folha -->
-      <svg viewBox="0 0 32 40" width="32" height="40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M16 2C23 9 28 17 28 26c0 8-5 12-12 12S4 34 4 26C4 17 9 9 16 2Z"/>
-        <path d="M16 12v26M16 21l6-5M16 21l-6-5M16 29l7-6M16 29l-7-6"/>
-      </svg>
-    </a>
     <nav aria-label="Principal">
       <a href="#inicio" aria-current="page">Início</a>
       <a href="#trabalhos">Trabalhos</a>
@@ -40,14 +46,14 @@
     <section class="trabalhos" id="trabalhos" aria-label="Trabalhos da Mari">
       <div class="carrossel" data-carrossel>
         <ul class="trilho">
-          <li><img src="assets/fotos/vermelho-marmorizado.jpg" width="1600" height="1200" alt="Unhas vermelhas com efeito marmorizado, brilho e uma pedrinha"></li>
-          <li><img src="assets/fotos/francesinha-brilho.jpg" style="--foco: 30%" width="900" height="1600" alt="Francesinha pontuda com fundo cintilante"></li>
-          <li><img src="assets/fotos/vinho-espiral.jpg" style="--foco: 25%" width="900" height="1600" alt="Unhas vinho com espirais desenhadas"></li>
-          <li><img src="assets/fotos/bordo-estrela.jpg" width="1200" height="1600" alt="Unhas bordô e rosa com uma estrela desenhada"></li>
-          <li><img src="assets/fotos/rosa-metalizado.jpg" style="--foco: 0%" width="900" height="1600" alt="Unhas quadradas em rosa metalizado"></li>
-          <li><img src="assets/fotos/coral-sol.jpg" width="1500" height="2000" alt="Unhas coral e brancas com sóis e espirais dourados"></li>
-          <li><img src="assets/fotos/verde-folha.jpg" style="--foco: 0%" width="900" height="1600" alt="Unhas amendoadas em verde"></li>
-          <li><img src="assets/fotos/francesinha-vermelha.jpg" width="1500" height="2000" alt="Unhas vermelhas e francesinha com folhas vermelhas pintadas"></li>
+          <li><img src="assets/leves/vermelho-marmorizado.webp" width="1137" height="853" alt="Unhas vermelhas com efeito marmorizado, brilho e uma pedrinha"></li>
+          <li><img src="assets/leves/francesinha-brilho.webp" style="--foco: 30%" width="640" height="1138" alt="Francesinha pontuda com fundo cintilante"></li>
+          <li><img src="assets/leves/vinho-espiral.webp" style="--foco: 25%" width="640" height="1138" alt="Unhas vinho com espirais desenhadas"></li>
+          <li><img src="assets/leves/bordo-estrela.webp" width="640" height="853" alt="Unhas bordô e rosa com uma estrela desenhada"></li>
+          <li><img src="assets/leves/rosa-metalizado.webp" style="--foco: 0%" width="640" height="1138" alt="Unhas quadradas em rosa metalizado"></li>
+          <li><img src="assets/leves/coral-sol.webp" width="640" height="853" alt="Unhas coral e brancas com sóis e espirais dourados"></li>
+          <li><img src="assets/leves/verde-folha.webp" style="--foco: 0%" width="640" height="1138" alt="Unhas amendoadas em verde"></li>
+          <li><img src="assets/leves/francesinha-vermelha.webp" width="640" height="853" alt="Unhas vermelhas e francesinha com folhas vermelhas pintadas"></li>
         </ul>
       </div>
       <button class="pausar" type="button" data-pausar hidden>Pausar fotos</button>
@@ -55,7 +61,7 @@
     </div>
 
     <section class="sobre" id="sobre">
-      <img src="assets/fotos/mari.png" width="640" height="640" alt="Mari sorrindo, de cabelo cacheado e vestido vermelho">
+      <img src="assets/leves/mari.webp" width="640" height="640" loading="lazy" alt="Mari sorrindo, de cabelo cacheado e vestido vermelho">
       <div>
         <h2>Sobre mim</h2>
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
@@ -123,6 +129,16 @@
           <button class="solicitar" data-enviar>Enviar pedido</button>
         </form>
         <div class="pedido-enviado" data-enviado hidden>
+          <!-- A unha da marca, que se pinta quando esta parte aparece -->
+          <svg class="selo" viewBox="0 0 32 40" aria-hidden="true">
+            <clipPath id="selo-unha"><path d="M16 1C24 9 29 17 29 26c0 8-5 13-13 13S3 34 3 26C3 17 8 9 16 1Z"/></clipPath>
+            <g clip-path="url(#selo-unha)">
+              <rect class="selo-base" width="32" height="40"/>
+              <rect class="selo-esmalte" width="32" height="40"/>
+              <path class="selo-nervura" d="M16 12v24M16 21l6-5M16 21l-6-5M16 29l7-6M16 29l-7-6"/>
+              <path class="selo-brilho" d="M-14 0h8l-6 40h-8Z"/>
+            </g>
+          </svg>
           <p>Aguarde a confirmação da Mari. Ela vai responder pelo seu WhatsApp.</p>
           <p data-prazo hidden></p>
           <button class="solicitar" type="button" data-fechar>Fechar</button>

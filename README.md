@@ -5,7 +5,8 @@ Site da Mari, manicure: portfólio e pedidos de horário.
 Site em HTML, CSS e JavaScript puros, com uma API na Cloudflare (Pages e banco D1).
 
 - `assets/fotos/`: fotos originais enviadas pela Mari (`mari.png` é a da seção "Sobre mim"). Não editar nem substituir.
-- `assets/fundo/`: folhagem, foto de [Josefin no Unsplash](https://unsplash.com/pt-br/fotografias/planta-de-folhas-verdes-WS5yjFjycNY).
+- `assets/fundo/`: folhagem, foto de [Josefin no Unsplash](https://unsplash.com/pt-br/fotografias/planta-de-folhas-verdes-WS5yjFjycNY). `nome.svg` é o nome do site em desenho, usado na prévia do WhatsApp.
+- `assets/leves/`: cópias leves das fotos e da folhagem, que são as que o site mostra, e `previa.jpg`, a imagem do link no WhatsApp. Não editar: são refeitas pelo `npm run imagens`.
 - `assets/fontes/`: Playball e Figtree (Google Fonts, licença OFL).
 - `js/carrossel.js`: `PASSEIO` controla a velocidade e `SUAVIDADE`, o tempo para parar.
 - `js/agenda.js`: seletor de serviço, calendário, grade de horários e envio do pedido. Serviços e horários vêm da API, então a agenda não funciona abrindo o `index.html` direto.
@@ -22,6 +23,12 @@ Precisa do Node.js 22.19 ou mais novo. Na primeira vez:
 4. `npm run banco:dados` coloca os serviços e o expediente iniciais (apaga os que estiverem no banco local)
 
 Depois, `npm run dev` abre o site em http://localhost:8787 e `npm run teste` roda os testes.
+
+## Colocar uma foto nova
+
+1. Salve a foto em `assets/fotos/`
+2. Rode `npm run imagens`, que cria a cópia leve e mostra a largura e a altura dela
+3. No `index.html`, copie uma linha do carrossel e troque o nome (`assets/leves/NOME.webp`), `width`, `height` e a descrição em `alt`
 
 ## Painel da Mari
 

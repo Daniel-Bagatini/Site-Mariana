@@ -151,6 +151,21 @@ resumo do endereço, e apaga quando o prazo vence.
 `ferramentas/montar.js` copia para `publicar/` só os arquivos do site e junta o servidor em um arquivo.
 Imagens, estilos e scripts são entregues direto pela Cloudflare; o resto passa por `servidor/index.js`.
 
+### Imagens leves
+As fotos originais somam 1,6 MB, e o celular ainda precisa abrir cada uma inteira na memória.
+`ferramentas/imagens.js` faz cópias em WebP com o dobro do tamanho em que aparecem na tela, o que basta para
+continuarem nítidas. Só as cópias vão ao ar.
+
+### Animações que não pesam
+Todas são em CSS e mudam só `transform` e `opacity`, que o celular desenha sem recalcular a página.
+
+- **Esmalte**: a tinta é um `::before` vermelho, escondido fora da unha, que desliza para dentro quando o serviço
+  ou a semana é escolhida. No horário, ela é a `.duracao`, criada por `pintarDuracao` em `js/agenda.js`.
+- **Abertura**: `@keyframes cair`, só nas primeiras fotos do carrossel e uma vez.
+- **Pedido enviado**: a unha da marca (`.selo`), que se pinta quando essa parte da janela aparece.
+
+Quem desativa as animações no aparelho (`prefers-reduced-motion`) vê tudo já pronto, sem movimento.
+
 ## Como o painel fica fechado
 
 Saber o endereço não basta. Há duas portas, e as duas ficam no servidor:
@@ -216,7 +231,8 @@ flowchart LR
 | Quero mudar | Arquivo |
 |---|---|
 | Cores e fontes, do site e do painel | `css/base.css` |
-| Tamanhos e layout do site | `css/site.css` |
+| Tamanhos, layout e animações do site | `css/site.css` |
+| Tamanho e qualidade das fotos, e prévia do WhatsApp | `ferramentas/imagens.js` |
 | Comportamento da agenda | `js/agenda.js` |
 | Regra de quais horários aparecem | `servidor/horarios.js` |
 | Telas do painel | `painel/painel.js` e `painel/painel.css` |
