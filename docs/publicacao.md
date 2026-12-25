@@ -4,7 +4,7 @@ Passo a passo para colocar o site no ar no Cloudflare Pages, plano gratuito. Os 
 
 O projeto se chama `nasmaosdamari` e fica em https://nasmaosdamari.pages.dev. Rode os comandos na pasta do projeto.
 
-Situação em 24/12/2026: passos 1, 2, 3 e 7 feitos.
+Situação em 25/12/2026: site no ar, passos 1 a 8 feitos. Falta convidar a Mari (passo 9).
 
 ## Primeira vez
 

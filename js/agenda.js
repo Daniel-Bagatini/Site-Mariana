@@ -373,6 +373,7 @@
     }).then(() => {
       widget = window.turnstile.render(parte("turnstile"), {
         sitekey: site.turnstile, language: "pt-br", size: "flexible", appearance: "interaction-only",
+        theme: "light", // o formulário é branco; sem isto, a caixinha segue o tema do aparelho
         callback: (resposta) => verificacao.resolve(resposta),
         "expired-callback": () => { verificacao = novaVerificacao(); },
       });
