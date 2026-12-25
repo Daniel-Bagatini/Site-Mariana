@@ -7,6 +7,7 @@
     "banco:local": "wrangler d1 migrations apply site-mariana --local",
     "banco:dados": "wrangler d1 execute site-mariana --local --file banco/dados-iniciais.sql",
     "convite": "node ferramentas/convite.js",
+    "turnstile": "node ferramentas/turnstile.js",
     "publicar": "node ferramentas/montar.js && wrangler pages deploy --branch main",
     "teste": "node --test testes/*.test.js"
   },
