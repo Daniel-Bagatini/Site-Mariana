@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+
+# Segredos: nunca vão para o repositório
+.dev.vars
+.env
+*.jks
+*.keystore

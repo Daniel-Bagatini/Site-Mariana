@@ -74,7 +74,13 @@
     <section class="agenda" id="agenda">
       <h2>Escolha seu horário</h2>
       <noscript><p>Para escolher um horário, ative o JavaScript do navegador.</p></noscript>
+      <div class="agenda-estado" data-estado role="status" hidden></div>
       <div class="agenda-corpo" data-agenda hidden>
+        <fieldset class="servicos">
+          <legend>Serviço</legend>
+          <div data-servicos></div>
+        </fieldset>
+
         <div class="folhinha">
           <div class="folhinha-topo">
             <button type="button" data-anterior aria-label="Mês anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -96,13 +102,37 @@
           </div>
         </div>
       </div>
+
+      <dialog class="pedido" data-pedido aria-labelledby="pedido-titulo">
+        <div class="pedido-topo">
+          <h3 id="pedido-titulo" data-pedido-titulo tabindex="-1">Pedir este horário</h3>
+          <button type="button" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <p class="pedido-escolha" data-pedido-escolha></p>
+        <form data-formulario>
+          <label>Seu nome
+            <input name="nome" autocomplete="name" required minlength="2" maxlength="80">
+          </label>
+          <label>Seu WhatsApp, com DDD
+            <input name="telefone" type="tel" autocomplete="tel-national" required maxlength="30" placeholder="(11) 99999-9999">
+          </label>
+          <p class="pedido-nota">A Mari usa seu nome e número só para responder a este pedido. O horário só vale depois que ela confirmar.</p>
+          <div data-turnstile></div>
+          <p class="pedido-erro" data-pedido-erro role="alert"></p>
+          <button class="solicitar" data-enviar>Enviar pedido</button>
+        </form>
+        <div class="pedido-enviado" data-enviado hidden>
+          <p>Aguarde a confirmação da Mari. Ela vai responder pelo seu WhatsApp.</p>
+          <p data-prazo hidden></p>
+          <button class="solicitar" type="button" data-fechar>Fechar</button>
+        </div>
+      </dialog>
     </section>
   </main>
 
   <footer class="rodape">Mari, manicure</footer>
 
   <script src="js/carrossel.js" defer></script>
-  <script src="js/agenda-dados.js" defer></script>
   <script src="js/agenda.js" defer></script>
 </body>
 </html>
