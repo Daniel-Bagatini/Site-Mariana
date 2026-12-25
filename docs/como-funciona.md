@@ -160,7 +160,7 @@ continuarem nítidas. Só as cópias vão ao ar.
 Todas são em CSS e mudam só `transform` e `opacity`, que o celular desenha sem recalcular a página.
 
 - **Esmalte**: a tinta é um `::before` vermelho, escondido fora da unha, que desliza para dentro quando o serviço
-  ou a semana é escolhida. No horário, ela é a `.duracao`, criada por `pintarDuracao` em `js/agenda.js`.
+  ou a semana é escolhida, ou quando o mouse passa pelos botões "Solicitar horário" e "Chamar no WhatsApp". No horário, ela é a `.duracao`, criada por `pintarDuracao` em `js/agenda.js`.
 - **Abertura**: `@keyframes cair`, só nas primeiras fotos do carrossel e uma vez.
 - **Pedido enviado**: a unha da marca (`.selo`), que se pinta quando essa parte da janela aparece.
 

@@ -217,15 +217,23 @@ a { color: inherit; }
 .servicos legend, .horarios h3 { color: var(--mata); }
 
 /* Esmalte: o serviço e a semana escolhidos são pintados da base até a ponta da unha.
+   Os botões fazem o mesmo quando o mouse passa por cima, cada um com a sua cor (--tinta).
    A tinta (::before) espera escondida à esquerda e só desliza, o que é leve para o celular. */
-.servico, .semana { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--unha); }
-.servico::before, .semana::before {
+.servico, .semana, .solicitar, .whatsapp { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--unha); }
+.servico::before, .semana::before, .solicitar::before, .whatsapp::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  border-radius: inherit; background: var(--esmalte);
+  border-radius: inherit; background: var(--tinta, var(--esmalte));
   transform: translateX(-101%); transition: transform var(--pintar);
 }
 .servico:has(:checked)::before, .semana[aria-pressed="true"]::before { transform: none; }
-.servico, .dia, .agenda .hora { transition: color .2s; }
+.servico, .dia, .agenda .hora, .whatsapp { transition: color .2s; }
+.solicitar { --tinta: var(--mata); }
+.whatsapp { --tinta: var(--folha); }
+/* Só com mouse: no celular, a cor ficaria presa depois do toque */
+@media (hover: hover) {
+  .solicitar:enabled:hover::before, .whatsapp:hover::before { transform: none; }
+  .whatsapp:hover { color: var(--branco); }
+}
 
 .servicos { min-width: 0; margin: 0; padding: 0; border: 0; }
 .servicos legend { margin-bottom: 1.25rem; padding: 0; }
@@ -327,8 +335,7 @@ a { color: inherit; }
 .resumo p { flex: 1 1 16rem; margin: 0; }
 .resumo strong { display: block; color: var(--mata); font-weight: 600; font-size: 1.1875rem; line-height: 1.35; }
 .resumo strong::first-letter { text-transform: uppercase; }
-.agenda .solicitar { padding: .8rem 3rem .8rem 2.2rem; border: 0; border-radius: var(--unha); background: var(--esmalte); color: var(--branco); font-weight: 600; }
-.agenda .solicitar:hover { background: var(--mata); }
+.agenda .solicitar { padding: .8rem 3rem .8rem 2.2rem; border: 0; background: var(--esmalte); color: var(--branco); font-weight: 600; }
 
 /* Pedido: nome e WhatsApp */
 .pedido {
@@ -373,8 +380,12 @@ a { color: inherit; }
 
 .duvidas { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.75rem; }
 .duvidas p { margin: 0; }
-.whatsapp { padding: .7rem 2.4rem .7rem 1.5rem; border: 2px solid var(--folha); border-radius: var(--unha); color: var(--folha); font-weight: 600; text-decoration: none; }
-.whatsapp:hover { background: var(--folha); color: var(--branco); }
+.whatsapp {
+  display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 2.5rem .8rem 1.3rem;
+  box-shadow: inset 0 0 0 2px var(--folha); /* contorno por dentro: com border, sobraria um fio claro na curva pintada */
+  color: var(--folha); font-weight: 600; text-decoration: none;
+}
+.whatsapp svg { flex: none; width: 1.4rem; fill: currentColor; }
 .duvidas-aviso { flex-basis: 100%; }
 .duvidas-aviso:empty { display: none; }
 
@@ -411,6 +422,7 @@ a { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .trilho img, .botao, .servico, .servico::before, .semana::before, .dia, .agenda .hora { transition: none; }
+  .trilho img, .botao, .servico, .dia, .agenda .hora, .whatsapp,
+  .servico::before, .semana::before, .solicitar::before, .whatsapp::before { transition: none; }
   .duracao::before, .selo * { animation: none; }
 }
