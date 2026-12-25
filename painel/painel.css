@@ -19,18 +19,19 @@ main[aria-busy="true"] { opacity: .55; }
 
 /* Abas embaixo, ao alcance do polegar */
 .abas {
-  position: fixed; inset: auto 0 0; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr);
+  position: fixed; inset: auto 0 0; z-index: 2; display: grid; grid-template-columns: repeat(5, 1fr);
   padding-bottom: env(safe-area-inset-bottom); background: var(--mata); color: var(--branco);
 }
 .abas a {
-  display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 3.75rem;
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 3.75rem; font-size: .9375rem;
   border-top: 3px solid transparent; color: inherit; font-weight: 500; text-decoration: none;
 }
 .abas a[aria-current] { border-color: var(--branco); font-weight: 700; }
 .abas a:focus-visible { outline-color: var(--branco); outline-offset: -5px; }
 .contador {
-  min-width: 1.5rem; padding: 0 .4rem; border-radius: 1rem; background: var(--esmalte);
-  font-size: .875rem; font-weight: 700; line-height: 1.5rem; text-align: center;
+  position: absolute; top: .15rem; right: .15rem;
+  min-width: 1.2rem; padding: 0 .3rem; border-radius: 1rem; background: var(--esmalte);
+  font-size: .75rem; font-weight: 700; line-height: 1.2rem; text-align: center;
 }
 
 .botao {
@@ -61,7 +62,7 @@ main[aria-busy="true"] { opacity: .55; }
 .recusado .unha, .cancelado .unha { border-color: #8b968d; color: #5d6b61; text-decoration: line-through; }
 .cartao h3 { color: var(--mata); font-size: 1.1875rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .cartao-dia { color: var(--mata); font-weight: 600; }
-.cartao-dia::first-letter, .dia-titulo::first-letter, .lista strong::first-letter { text-transform: uppercase; }
+.cartao-dia::first-letter, .lista strong::first-letter { text-transform: uppercase; }
 .cartao-detalhe { font-size: .9375rem; }
 .cartao .botoes { grid-column: 1 / -1; margin-top: .75rem; }
 .botoes > .resultado { flex: 0 1 auto; margin-right: auto; color: var(--mata); font-weight: 600; }
@@ -70,15 +71,13 @@ main[aria-busy="true"] { opacity: .55; }
 .semana h2 { font-size: 1.5rem; }
 .seta { padding: 0; font-size: 2rem; line-height: 1; }
 .dia { display: grid; gap: .6rem; }
-.dia-titulo { padding-top: .5rem; color: var(--mata); font-size: 1.0625rem; font-weight: 600; }
-.hoje .dia-titulo { color: var(--esmalte); }
 .dia-folga { color: var(--folha); font-weight: 600; }
 .dia-vazio { font-size: .9375rem; }
 .vazio { padding: 2.5rem 0; text-align: center; }
 
 form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 label { display: block; color: var(--mata); font-weight: 500; }
-input, select {
+input, select, textarea {
   display: block; width: 100%; min-height: 2.9rem; margin-top: .3rem; padding: .5rem .7rem;
   border: 1px solid #7d8a80; border-radius: 3px; background: var(--branco); color: var(--texto); font: inherit;
 }
@@ -86,8 +85,22 @@ input, select {
 .marcar input { flex: none; width: 1.4rem; min-height: 0; height: 1.4rem; margin: 0; accent-color: var(--esmalte); }
 .dupla, .horas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: .75rem; }
 .nota { font-size: .9375rem; }
+.opcional { display: grid; gap: .5rem; }
 .erro { color: var(--esmalte); font-weight: 600; }
 .erro:empty { display: none; }
+
+/* Escolha entre opções lado a lado: o botão de opção verdadeiro fica invisível por cima do texto,
+   para o toque e o teclado funcionarem como em qualquer formulário */
+.escolha { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; min-width: 0; margin: 0; padding: 0; border: 0; }
+.escolha legend { padding: 0; margin-bottom: .3rem; color: var(--mata); font-weight: 500; }
+.escolha label { position: relative; }
+.escolha input { position: absolute; inset: 0; min-height: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.escolha span {
+  display: grid; place-items: center; min-height: 2.9rem; padding: .25rem .5rem; margin-left: -1px;
+  border: 1px solid #7d8a80; background: var(--branco); text-align: center;
+}
+.escolha input:checked + span { border-color: var(--mata); background: var(--mata); color: var(--branco); font-weight: 600; }
+.escolha input:focus-visible + span { outline: 3px solid var(--esmalte); outline-offset: 3px; }
 
 .lista { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
 .lista li {
@@ -105,6 +118,72 @@ input, select {
 .secao .lista li { padding: .75rem 0; border-bottom: 1px solid #dde4de; border-radius: 0; box-shadow: none; }
 .expediente { min-width: 0; margin: 0; padding: 0 0 1rem; border: 0; border-bottom: 1px solid #dde4de; }
 
+/* Calendário do mês, na Agenda e no Resumo.
+   Cada .marca é uma linha dentro do dia; a cor diz o tipo, e a legenda diz o nome.
+   Com .compacto (algum dia aberto), as marcas viram só um traço colorido. */
+:root { --ouro: #c98a00; --cinza: #87918a; }
+.calendario { display: grid; gap: .6rem; scroll-margin-top: .5rem; }
+.calendario-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; margin: 0 -.75rem; background: #dde4de; border: 1px solid #dde4de; }
+.calendario-sigla { padding: .25rem 0; background: #f4f7f4; font-size: .8125rem; text-align: center; }
+.calendario-dia {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; min-height: 5.25rem; padding: .15rem; border: 0;
+  background: var(--branco); color: var(--texto); font: inherit; text-align: left; cursor: pointer;
+}
+.calendario-dia .numero {
+  align-self: center; min-width: 1.6rem; border-radius: 1rem; color: var(--mata);
+  font-size: .9375rem; font-weight: 600; line-height: 1.6rem; text-align: center;
+}
+.calendario-dia.hoje .numero { background: var(--mata); color: var(--branco); }
+.calendario-dia[aria-pressed="true"] { background: #dfeadf; box-shadow: inset 0 0 0 2px var(--folha); }
+.calendario-dia:focus-visible { z-index: 1; outline-offset: 0; }
+.marca { overflow: hidden; padding-left: .25rem; border-left: 3px solid; font-size: .6875rem; line-height: 1.3; white-space: nowrap; }
+.marca.confirmado { border-color: var(--esmalte); }
+.marca.pendente { border-left-style: dotted; border-color: var(--esmalte); }
+.marca.por-fora { border-color: var(--ouro); }
+.marca.despesa { border-color: var(--cinza); }
+.marca.folga { border-color: var(--folha); }
+.marca.mais { border-color: transparent; font-weight: 600; }
+.legenda { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.legenda .marca { font-size: .8125rem; }
+.compacto .calendario-dia { min-height: 2.6rem; }
+.compacto .calendario-dia .marca { flex: none; height: 3px; margin: 0 .4rem; padding: 0; border-left: 0; border-top: 3px solid; font-size: 0; line-height: 0; }
+.compacto .calendario-dia .marca.confirmado, .compacto .calendario-dia .marca.pendente { border-top-color: var(--esmalte); }
+.compacto .calendario-dia .marca.pendente { border-top-style: dotted; }
+.compacto .calendario-dia .marca.por-fora { border-top-color: var(--ouro); }
+.compacto .calendario-dia .marca.despesa, .compacto .calendario-dia .marca.mais { border-top-color: var(--cinza); }
+.compacto .calendario-dia .marca.folga { border-top-color: var(--folha); }
+
+/* Resumo: números e listas */
+.detalhe, .periodo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.detalhe[aria-busy="true"] { opacity: .55; }
+.atalhos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.atalhos .botao { padding: .25rem; font-size: .9375rem; }
+.totais { display: grid; gap: .5rem; padding: 1rem; background: var(--branco); border-radius: 3px; box-shadow: 0 1px 4px rgb(10 35 18 / .16); }
+.totais dl { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; margin: 0; }
+.totais dd { margin: 0; color: var(--mata); font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+.totais .lucro { grid-column: 1 / -1; padding-top: .5rem; border-top: 1px solid #dde4de; }
+.totais .lucro dd { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+.alerta { color: var(--esmalte); font-weight: 600; }
+.grupo { color: var(--mata); font-size: 1.125rem; font-weight: 600; }
+.servicos-feitos { width: 100%; border-collapse: collapse; }
+.servicos-feitos caption { padding-bottom: .25rem; color: var(--mata); font-size: 1.125rem; font-weight: 600; text-align: left; }
+.servicos-feitos th { font-size: .875rem; font-weight: 500; text-align: left; }
+.servicos-feitos :is(th, td) { padding: .45rem 0; border-bottom: 1px solid #cfd8d1; vertical-align: top; }
+.servicos-feitos :is(th, td):not(:first-child) { padding-left: 1rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.linhas li { padding: 0; border-left: 4px solid var(--esmalte); }
+.secao .linhas li { padding: 0; }
+.linhas .pendente { border-left-style: dotted; }
+.linhas .por-fora { border-color: var(--ouro); }
+.linhas .despesa { border-color: var(--cinza); }
+.lista .linha {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.25rem; padding: .6rem .8rem;
+  border: 0; font-weight: 400; text-align: left;
+}
+.linha-texto { min-width: 0; overflow-wrap: anywhere; }
+.linha-texto span { display: block; }
+.lista .linha-valor { flex: none; color: var(--mata); font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lista button.linha .linha-valor { text-decoration: underline; text-underline-offset: 3px; }
+
 dialog {
   width: min(28rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.5rem; border: 0; border-radius: 3px;
   background: var(--branco); color: var(--texto); box-shadow: 0 12px 40px rgb(10 35 18 / .4);
@@ -115,6 +194,7 @@ dialog::backdrop { background: rgb(4 20 9 / .7); }
 .aviso {
   position: fixed; inset: auto 1rem calc(4.75rem + env(safe-area-inset-bottom)); z-index: 3; max-width: 40rem; margin: 0 auto; padding: .9rem 1.1rem;
   background: var(--folha); color: var(--branco); border-radius: 3px; font-weight: 600;
+  pointer-events: none; /* o toque atravessa: não atrapalha o botão que estiver embaixo */
 }
 .aviso:empty { display: none; }
 
@@ -134,8 +214,9 @@ dialog::backdrop { background: rgb(4 20 9 / .7); }
 /* No computador as abas sobem para baixo do título */
 @media (min-width: 48rem) {
   body:not(.entrada) { padding-bottom: 3rem; }
-  .abas { position: sticky; top: 0; bottom: auto; grid-template-columns: repeat(4, 8rem); justify-content: center; }
+  .abas { position: sticky; top: 0; bottom: auto; grid-template-columns: repeat(5, 8rem); justify-content: center; }
   .abas a { border-top: 0; border-bottom: 3px solid transparent; }
+  .calendario { scroll-margin-top: 4.5rem; } /* a barra de abas fica presa no alto */
   .aviso { bottom: 1.5rem; }
   .botoes > * { flex: 0 1 auto; }
   .entrada, .topo { background-image: linear-gradient(rgb(4 20 9 / .3), rgb(4 20 9 / .7)), url("../assets/fundo/folhagem.webp"); }

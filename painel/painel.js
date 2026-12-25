@@ -1,116 +1,24 @@
 // Painel da Mari. Cada aba é uma função que busca os dados na API e devolve o que vai na tela.
 // As regras (quem pode, o que se cruza, o que é válido) ficam no servidor.
-import { chamarApi, criar } from "./comum.js";
+//
+// Para entender o funcionamento, comece pelo fim do arquivo: abrirAba() olha o # do endereço, chama a
+// função da aba e põe o resultado na tela. Depois de qualquer mudança (marcar, cancelar, remover), o
+// código chama abrirAba() de novo, em vez de consertar pedaços da tela: é mais simples e nunca fica diferente do banco.
+//
+// O painel se divide em: pecas.js (botões, formulários, datas), calendario.js, resumo.js (aba Resumo) e
+// este, com as outras abas.
+import {
+  criarCalendario, marcarEscolha, marcasDeClientes, marcasDeFolgas, primeiroDoMes, rolarAte, ultimoDoMes,
+} from "./calendario.js";
+import { criar } from "./comum.js";
+import {
+  abrirJanela, api, avisar, botao, campo, campoDeReais, confirmar, descreverFolga, DIAS, diaDoMes, diaPorExtenso,
+  emReais, escolha, fecharJanela, formulario, hoje, iniciarMaiuscula, janela, lerReais, paraCampo, parte, semZero,
+} from "./pecas.js";
+import { abaResumo } from "./resumo.js";
 
-const parte = (nome) => document.querySelector(`[data-${nome}]`);
 const conteudo = parte("conteudo");
-const aviso = parte("aviso");
 const contador = parte("contador");
-const janela = parte("janela");
-
-const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
-
-// ---- Datas: texto "AAAA-MM-DD", como na API ----
-const emUTC = (data) => new Date(`${data}T00:00:00Z`);
-const somarDias = (data, n) => new Date(+emUTC(data) + n * 86_400_000).toISOString().slice(0, 10);
-const diaDaSemana = (data) => emUTC(data).getUTCDay();
-function diaDoMes(data) {
-  const [, m, d] = data.split("-").map(Number);
-  return `${d === 1 ? "1º" : d} de ${MESES[m - 1]}`;
-}
-const diaPorExtenso = (data) => `${DIAS[diaDaSemana(data)]}, ${diaDoMes(data)}`;
-const iniciarMaiuscula = (texto) => texto[0].toUpperCase() + texto.slice(1);
-const semZero = (hora) => hora.replace(/^0/, "");
-/** Hoje em São Paulo, mesmo que o aparelho esteja em outro fuso. */
-const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-
-// ---- Peças de tela ----
-async function api(metodo, caminho, corpo) {
-  try {
-    return await chamarApi(metodo, `painel/${caminho}`, corpo);
-  } catch (erro) {
-    if (erro.codigo === "sem_acesso") location.replace("/painel/entrar"); // sessão vencida ou cancelada
-    throw erro;
-  }
-}
-
-let sumir;
-function avisar(texto) {
-  aviso.textContent = texto;
-  clearTimeout(sumir);
-  sumir = setTimeout(() => { aviso.textContent = ""; }, 6000);
-}
-
-/** Botão que fica travado enquanto a ação roda e mostra o erro, se houver. */
-function botao(texto, classe, acao) {
-  const b = criar("button", `botao ${classe}`, texto);
-  b.type = "button";
-  b.addEventListener("click", async () => {
-    b.disabled = true;
-    try {
-      await acao();
-    } catch (erro) {
-      avisar(erro.message);
-    } finally {
-      b.disabled = false;
-    }
-  });
-  return b;
-}
-
-function campo(rotulo, atributos) {
-  const { opcoes, ...resto } = atributos;
-  const label = criar("label", resto.type === "checkbox" ? "marcar" : "");
-  const entrada = criar(opcoes ? "select" : "input");
-  for (const [valor, texto] of opcoes ?? []) entrada.append(new Option(texto, valor));
-  Object.assign(entrada, resto);
-  if (resto.type === "checkbox") label.append(entrada, rotulo);
-  else label.append(rotulo, entrada);
-  return label;
-}
-
-/** Formulário simples: `enviar` recebe os campos por nome. O erro aparece junto do botão. */
-function formulario(partes, textoDoBotao, enviar) {
-  const form = criar("form");
-  const erro = criar("p", "erro");
-  erro.setAttribute("role", "alert");
-  const b = criar("button", "botao cheio", textoDoBotao);
-  form.append(...partes, erro, b);
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    b.disabled = true;
-    erro.textContent = "";
-    try {
-      await enviar(form.elements);
-    } catch (falha) {
-      erro.textContent = falha.message;
-    } finally {
-      b.disabled = false;
-    }
-  });
-  return form;
-}
-
-function abrirJanela(titulo, ...partes) {
-  const h = criar("h2", "", titulo);
-  h.id = "janela-titulo";
-  janela.replaceChildren(h, ...partes);
-  janela.showModal();
-}
-const fecharJanela = () => janela.close();
-
-function confirmar(titulo, texto, textoDoBotao, acao) {
-  const botoes = criar("div", "botoes");
-  botoes.append(
-    botao("Voltar", "vazado", fecharJanela),
-    botao(textoDoBotao, "cheio", async () => {
-      fecharJanela();
-      await acao();
-    }),
-  );
-  abrirJanela(titulo, criar("p", "", texto), botoes);
-}
 
 // ---- WhatsApp: abre a conversa com a mensagem pronta; quem envia é a Mari ----
 const MENSAGENS = {
@@ -118,6 +26,7 @@ const MENSAGENS = {
   recusado: (a) => `Não vou conseguir te atender em ${diaDoMes(a.data)}, às ${semZero(a.inicio)}. Vamos ver outro horário?`,
   cancelado: (a) => `Precisei cancelar seu horário de ${diaDoMes(a.data)}, às ${semZero(a.inicio)}. Vamos marcar outro?`,
 };
+/** O endereço wa.me abre o WhatsApp com o texto já escrito, mas não envia nada sozinho. */
 function linkDoWhatsapp(a, texto, mensagem = "") {
   const link = criar("a", "botao whatsapp", texto);
   const saudacao = `Oi, ${a.cliente.split(" ")[0]}! Aqui é a Mari. `;
@@ -127,6 +36,7 @@ function linkDoWhatsapp(a, texto, mensagem = "") {
   return link;
 }
 
+/** "5551999990000" vira "(51) 99999-0000". */
 function telefonePorExtenso(telefone) {
   const n = telefone.slice(2);
   return `(${n.slice(0, 2)}) ${n.slice(2, -4)}-${n.slice(-4)}`;
@@ -142,10 +52,12 @@ function cartao(a, { mostrarDia = false } = {}) {
     criar("p", "", a.servico),
     criar("p", "cartao-detalhe", `Até ${semZero(a.fim)} · ${telefonePorExtenso(a.telefone)}`),
   );
+  if (a.livreEm > a.fim) corpo.append(criar("p", "cartao-detalhe", `Intervalo até ${semZero(a.livreEm)}`));
   el.append(criar("div", "unha", semZero(a.inicio)), corpo);
   return el;
 }
 
+/** Muda a situação e troca os botões do cartão `el` pelo resultado e pelo aviso à cliente. */
 async function responder(a, situacao, el, aoTerminar) {
   await api("PUT", `agendamentos/${a.id}`, { situacao });
   const nomes = { confirmado: "Confirmado", recusado: "Recusado", cancelado: "Cancelado" };
@@ -203,75 +115,123 @@ async function procurarPedidos() {
   } catch { /* sem conexão agora: tenta de novo na próxima */ }
 }
 
-// ---- Aba Agenda ----
-let domingo = null;
+// ---- Aba Agenda: o calendário é o foco; os detalhes só aparecem ao tocar em um dia ----
+// Ficam fora da função para a Mari encontrar o mesmo dia aberto ao voltar de outra aba
+let mesDaAgenda = null; // primeiro dia do mês na tela
+let diaDaAgenda = null; // dia aberto, ou null
 async function abaAgenda() {
-  domingo ??= somarDias(hoje(), -diaDaSemana(hoje()));
-  const sabado = somarDias(domingo, 6);
-  const [{ agendamentos }, { folgas }] = await Promise.all([
-    api("GET", `agendamentos?de=${domingo}&ate=${sabado}`), api("GET", "folgas"),
-  ]);
-  const ativos = agendamentos.filter((a) => ["pendente", "confirmado"].includes(a.situacao));
+  mesDaAgenda ??= primeiroDoMes(hoje());
+  const datas = `de=${mesDaAgenda}&ate=${ultimoDoMes(mesDaAgenda)}`;
+  const [{ agendamentos }, { folgas }] = await Promise.all([api("GET", `agendamentos?${datas}`), api("GET", `folgas?${datas}`)]);
+  // Função, e não lista pronta: depois de um cancelamento, a próxima chamada já vem sem ele
+  const ativos = () => agendamentos.filter((a) => ["pendente", "confirmado"].includes(a.situacao));
 
-  const mudar = (dias) => async () => {
-    domingo = somarDias(domingo, dias);
-    await abrirAba();
+  const detalhe = criar("section", "dia");
+  detalhe.setAttribute("aria-live", "polite"); // o leitor de tela lê o que aparecer aqui
+  const novoCalendario = () => {
+    const novo = criarCalendario({
+      mes: mesDaAgenda,
+      marcas: [...marcasDeFolgas(folgas), ...marcasDeClientes(ativos())],
+      legenda: ["confirmado", "pendente", "folga"],
+      aoTrocarMes: async (mes) => {
+        [mesDaAgenda, diaDaAgenda] = [mes, null];
+        await abrirAba();
+      },
+      aoTocar: (data) => {
+        diaDaAgenda = diaDaAgenda === data ? null : data; // tocar de novo no mesmo dia fecha
+        mostrarDia();
+        if (diaDaAgenda) rolarAte(calendario);
+      },
+    });
+    marcarEscolha(novo, { de: diaDaAgenda ?? undefined });
+    return novo;
   };
-  const mesmoMes = domingo.slice(0, 7) === sabado.slice(0, 7);
-  const periodo = `${mesmoMes ? diaDoMes(domingo).split(" ")[0] : diaDoMes(domingo)} a ${diaDoMes(sabado)}`;
-  const semana = criar("div", "semana");
-  const [antes, depois] = [botao("‹", "seta", mudar(-7)), botao("›", "seta", mudar(7))];
-  antes.setAttribute("aria-label", "Semana anterior");
-  depois.setAttribute("aria-label", "Próxima semana");
-  semana.append(antes, criar("h2", "", periodo), depois);
+  let calendario = novoCalendario();
 
-  const dias = Array.from({ length: 7 }, (_, i) => somarDias(domingo, i)).map((data) => {
-    const bloco = criar("section", data === hoje() ? "dia hoje" : "dia");
-    bloco.append(criar("h3", "dia-titulo", diaPorExtenso(data) + (data === hoje() ? " (hoje)" : "")));
-    for (const f of folgas.filter((x) => x.data === data)) bloco.append(criar("p", "dia-folga", descreverFolga(f)));
-    const doDia = ativos.filter((a) => a.data === data);
-    if (!doDia.length) bloco.append(criar("p", "dia-vazio", "Ninguém marcado."));
-    bloco.append(...doDia.map((a) => {
-      const el = cartao(a);
-      const botoes = criar("div", "botoes");
-      if (a.situacao === "pendente") {
-        const ver = criar("a", "botao cheio", "Responder pedido");
-        ver.href = "#pedidos";
-        botoes.append(ver);
-      } else {
-        botoes.append(
-          botao("Cancelar", "vazado", () => confirmar(
-            "Cancelar horário", `O horário de ${a.cliente} volta a ficar livre no site. Não dá para desfazer.`, "Cancelar horário",
-            () => responder(a, "cancelado", el),
-          )),
-          linkDoWhatsapp(a, "WhatsApp"),
-        );
-      }
-      el.append(botoes);
-      return el;
-    }));
-    return bloco;
-  });
-  return [botao("Marcar cliente", "cheio largo", abrirLancamento), semana, ...dias];
+  /** Mostra embaixo do calendário as clientes do dia aberto, ou a dica se nenhum estiver. */
+  function mostrarDia() {
+    marcarEscolha(calendario, { de: diaDaAgenda ?? undefined });
+    if (!diaDaAgenda) {
+      detalhe.replaceChildren(criar("p", "dia-vazio", "Toque em um dia para ver as clientes, os horários e os serviços."));
+      return;
+    }
+    const doDia = ativos().filter((a) => a.data === diaDaAgenda);
+    detalhe.replaceChildren(
+      criar("h2", "", iniciarMaiuscula(diaPorExtenso(diaDaAgenda))),
+      ...folgas.filter((f) => f.data === diaDaAgenda).map((f) => criar("p", "dia-folga", descreverFolga(f))),
+      ...(doDia.length ? doDia.map((a) => cartaoDaAgenda(a, () => {
+        // Tira a cancelada do calendário, mas deixa o cartão aberto, com o botão de avisar a cliente
+        a.situacao = "cancelado";
+        const novo = novoCalendario();
+        calendario.replaceWith(novo);
+        calendario = novo;
+      })) : [criar("p", "dia-vazio", "Ninguém marcado.")]),
+    );
+  }
+  mostrarDia();
+  return [calendario, detalhe, botao("Marcar cliente", "cheio largo", abrirLancamento)];
 }
 
-/** Para quem combinou direto pelo WhatsApp. Já entra confirmado. */
+/** Cartão com os botões da Agenda. `aoCancelar` roda depois que o servidor aceita o cancelamento. */
+function cartaoDaAgenda(a, aoCancelar) {
+  const el = cartao(a);
+  const botoes = criar("div", "botoes");
+  if (a.situacao === "pendente") {
+    const ver = criar("a", "botao cheio", "Responder pedido");
+    ver.href = "#pedidos";
+    botoes.append(ver);
+  } else {
+    botoes.append(
+      botao("Cancelar", "vazado", () => confirmar(
+        "Cancelar horário", `O horário de ${a.cliente} volta a ficar livre no site. Não dá para desfazer.`, "Cancelar horário",
+        () => responder(a, "cancelado", el, aoCancelar),
+      )),
+      linkDoWhatsapp(a, "WhatsApp"),
+    );
+  }
+  el.append(botoes);
+  return el;
+}
+
+// De meia em meia hora, das 6:00 às 23:30
+const HORAS_DE_INICIO = Array.from({ length: 36 }, (_, i) => `${String(6 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
+
+/** Janela "Marcar cliente", para quem combinou direto pelo WhatsApp. Já entra confirmado. */
 async function abrirLancamento() {
-  const { servicos } = await api("GET", "servicos");
+  const [{ servicos }, { intervaloMin }] = await Promise.all([api("GET", "servicos"), api("GET", "configuracao")]);
   const ativos = servicos.filter((s) => s.ativo);
+
+  const minutos = campo("Minutos de intervalo", { name: "intervalo", type: "number", inputMode: "numeric", min: 1, max: 240, step: 1 });
+  const intervalo = criar("div", "opcional");
+  intervalo.append(minutos, criar("p", "nota", `Pode ser qualquer tempo, de 1 a 240 minutos. O site não oferece esse horário para outra cliente.${
+    intervaloMin ? ` Soma com os ${intervaloMin} minutos de sempre, que estão nos Ajustes.` : ""}`));
+  const comIntervalo = campo("Adicionar um intervalo depois desta cliente", { name: "comIntervalo", type: "checkbox" });
+  const mostrarIntervalo = (sim) => {
+    intervalo.hidden = !sim;
+    // Escondido, o campo também é desligado. Senão, o navegador recusaria o envio por causa de um
+    // campo que ela não vê.
+    minutos.querySelector("input").required = sim;
+    minutos.querySelector("input").disabled = !sim;
+  };
+  mostrarIntervalo(false);
+  comIntervalo.querySelector("input").addEventListener("change", (e) => mostrarIntervalo(e.target.checked));
+
   const form = formulario([
     campo("Nome da cliente", { name: "nome", required: true, minLength: 2, maxLength: 80, autocomplete: "off" }),
     campo("WhatsApp, com DDD", { name: "telefone", type: "tel", required: true, maxLength: 30, autocomplete: "off" }),
     campo("Serviço", { name: "servico", opcoes: ativos.map((s) => [s.id, `${s.nome} (${s.duracaoMin} min)`]) }),
-    campo("Dia", { name: "data", type: "date", required: true, value: hoje() }),
-    campo("Hora de início", { name: "hora", type: "time", required: true }),
+    campo("Dia", { name: "data", type: "date", required: true, value: diaDaAgenda ?? hoje() }),
+    campo("Hora de início", { name: "hora", required: true, opcoes: [["", "Escolha"], ...HORAS_DE_INICIO.map((h) => [h, semZero(h)])] }),
+    comIntervalo, intervalo,
     criar("p", "nota", "Aqui você pode marcar no almoço, em folga ou fora do expediente. Só não dá para marcar em cima de outra cliente."),
   ], "Marcar", async (c) => {
     await api("POST", "agendamentos", {
       nome: c.nome.value, telefone: c.telefone.value, servico: Number(c.servico.value), data: c.data.value, hora: c.hora.value,
+      // Só inclui `intervaloExtra` se a caixa estiver marcada
+      ...(c.comIntervalo.checked && { intervaloExtra: c.intervalo.valueAsNumber }),
     });
     fecharJanela();
-    domingo = somarDias(c.data.value, -diaDaSemana(c.data.value));
+    [mesDaAgenda, diaDaAgenda] = [primeiroDoMes(c.data.value), c.data.value]; // abre no dia marcado
     await abrirAba();
     avisar("Horário marcado.");
   });
@@ -280,9 +240,6 @@ async function abrirLancamento() {
 }
 
 // ---- Aba Folgas ----
-const diaInteiro = (f) => f.inicio === "00:00" && f.fim === "24:00";
-const descreverFolga = (f) => (diaInteiro(f) ? "Folga o dia todo" : `Folga das ${semZero(f.inicio)} às ${semZero(f.fim)}`);
-
 async function abaFolgas() {
   const { folgas } = await api("GET", "folgas");
   const horas = criar("div", "dupla");
@@ -293,15 +250,27 @@ async function abaFolgas() {
     horas.hidden = !e.target.checked;
     for (const i of horas.querySelectorAll("input")) i.required = e.target.checked;
   });
-  const datas = criar("div", "dupla");
-  datas.append(
-    campo("Primeiro dia", { name: "data", type: "date", required: true, min: hoje() }),
-    campo("Último dia (opcional)", { name: "ate", type: "date", min: hoje() }),
-  );
-  const form = formulario([datas, parcial, horas], "Marcar folga", async (c) => {
+  // O comum é folgar um dia só: o último dia só aparece quando ela escolhe "Vários dias"
+  const primeiro = campo("Dia da folga", { name: "data", type: "date", required: true, min: hoje() });
+  const ultimo = campo("Último dia", { name: "ate", type: "date", min: hoje() });
+  const datas = criar("div");
+  datas.append(primeiro, ultimo);
+  const mostrarDatas = (quantos) => {
+    const varios = quantos === "varios";
+    datas.className = varios ? "dupla" : "";
+    primeiro.firstChild.textContent = varios ? "Primeiro dia" : "Dia da folga";
+    ultimo.hidden = !varios;
+    ultimo.querySelector("input").required = varios;
+  };
+  mostrarDatas("um");
+  // O calendário do último dia já abre a partir do primeiro
+  primeiro.querySelector("input").addEventListener("change", (e) => { ultimo.querySelector("input").min = e.target.value || hoje(); });
+
+  const quantos = escolha("Quantos dias", "quantos", [["um", "Um dia"], ["varios", "Vários dias"]], "um", mostrarDatas);
+  const form = formulario([quantos, datas, parcial, horas], "Marcar folga", async (c) => {
     const { agendamentosNoPeriodo: n } = await api("POST", "folgas", {
       data: c.data.value,
-      ...(c.ate.value && { ate: c.ate.value }),
+      ...(c.quantos.value === "varios" && { ate: c.ate.value }),
       ...(c.parcial.checked && { inicio: c.inicio.value, fim: c.fim.value }),
     });
     await abrirAba();
@@ -334,9 +303,11 @@ function formularioDeServico(s) {
   const form = formulario([
     campo("Nome", { name: "nome", required: true, minLength: 2, maxLength: 60, value: s?.nome ?? "" }),
     campo("Duração em minutos", { name: "duracao", type: "number", required: true, min: 5, max: 720, step: 5, value: s?.duracaoMin ?? 60 }),
+    campoDeReais("Preço em reais", { name: "preco", value: paraCampo(s?.precoCentavos) }),
+    criar("p", "nota", "O preço só aparece aqui no painel, para calcular seus ganhos. Se você mudar, o preço novo vale para os próximos horários e completa os que estavam sem valor."),
     campo("Aparece no site", { name: "ativo", type: "checkbox", checked: s?.ativo ?? true }),
   ], s ? "Salvar" : "Adicionar serviço", async (c) => {
-    const corpo = { nome: c.nome.value, duracaoMin: c.duracao.valueAsNumber, ativo: c.ativo.checked };
+    const corpo = { nome: c.nome.value, duracaoMin: c.duracao.valueAsNumber, precoCentavos: lerReais(c.preco.value), ativo: c.ativo.checked };
     await api(s ? "PUT" : "POST", s ? `servicos/${s.id}` : "servicos", corpo);
     fecharJanela();
     await abrirAba("Serviços");
@@ -351,7 +322,7 @@ function secaoServicos(servicos) {
   lista.append(...servicos.map((s) => {
     const item = criar("li", s.ativo ? "" : "apagado");
     const texto = criar("div");
-    texto.append(criar("strong", "", s.nome), criar("span", "", `${s.duracaoMin} min${s.ativo ? "" : " · fora do site"}`));
+    texto.append(criar("strong", "", s.nome), criar("span", "", `${s.duracaoMin} min · ${s.precoCentavos === null ? "sem preço" : emReais(s.precoCentavos)}${s.ativo ? "" : " · fora do site"}`));
     item.append(texto, botao("Editar", "vazado", () => abrirJanela("Editar serviço", formularioDeServico(s))));
     return item;
   }));
@@ -459,12 +430,18 @@ async function abaAjustes(aberta) {
 }
 
 // ---- Troca de abas, pelo # do endereço: o botão de voltar do celular funciona ----
+// O que vem depois do # : [título, função que monta a aba]
 const ABAS = {
-  pedidos: ["Pedidos", abaPedidos], agenda: ["Agenda", abaAgenda], folgas: ["Folgas", abaFolgas], ajustes: ["Ajustes", abaAjustes],
+  pedidos: ["Pedidos", abaPedidos], agenda: ["Agenda", abaAgenda],
+  resumo: ["Resumo", () => abaResumo(abrirAba)], folgas: ["Folgas", abaFolgas], ajustes: ["Ajustes", abaAjustes],
 };
 const abaAtual = () => (location.hash.slice(1) in ABAS ? location.hash.slice(1) : "pedidos");
 
 let ultimaTroca = 0;
+/**
+ * Monta a aba do endereço e troca a tela por ela. `detalhe` é só para Ajustes: diz qual seção deixar aberta.
+ * Se o servidor falhar, mostra o motivo e um botão para tentar de novo.
+ */
 async function abrirAba(detalhe) {
   const troca = ++ultimaTroca;
   const nome = abaAtual();
@@ -487,12 +464,14 @@ async function abrirAba(detalhe) {
   conteudo.removeAttribute("aria-busy");
 }
 
+// Tocar em uma aba só muda o #; é esta função que percebe e troca a tela
 window.addEventListener("hashchange", () => {
   if (janela.open) fecharJanela();
   conteudo.replaceChildren();
   window.scrollTo(0, 0);
   abrirAba();
 });
+// Procura pedidos novos ao voltar para o painel e a cada minuto
 document.addEventListener("visibilitychange", procurarPedidos);
 setInterval(procurarPedidos, 60_000);
 

@@ -34,7 +34,7 @@ async function entrar(aparelho) {
 
 describe("páginas", () => {
   test("sem login, mudar o endereço só leva à tela de entrada", async () => {
-    for (const caminho of ["/painel", "/painel/", "/painel/index.html", "/painel/painel.js", "/painel/qualquer", "/painel/entrar/../painel.js", "/painel/#agenda"]) {
+    for (const caminho of ["/painel", "/painel/", "/painel/index.html", "/painel/painel.js", "/painel/pecas.js", "/painel/calendario.js", "/painel/resumo.js", "/painel/qualquer", "/painel/entrar/../painel.js", "/painel/#agenda"]) {
       for (const cookie of ["", "__Host-sessao=", "__Host-sessao=inventado", "sessao=1; admin=true"]) {
         const r = await api.pagina(caminho, cookie);
         assert.deepEqual([r.status, r.headers.get("location")], [302, "/painel/entrar"], caminho);

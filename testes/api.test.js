@@ -145,6 +145,16 @@ test("folga de vários dias, sem repetir e com limite", async () => {
   assert.equal((await api.mari("POST", "/folgas", { data: dia, ate: somarDias(dia, 90) })).status, 400);
 });
 
+test("folgas de um período, inclusive as que já passaram", async () => {
+  const ontem = somarDias(agoraEmSaoPaulo().data, -1);
+  await api.mari("POST", "/folgas", { data: ontem });
+  await api.mari("POST", "/folgas", { data: dia });
+  const datas = async (filtro = "") => (await api.mari("GET", `/folgas${filtro}`)).dados.folgas.map((f) => f.data);
+  assert.deepEqual(await datas(), [dia]);
+  assert.deepEqual(await datas(`?de=${ontem}&ate=${ontem}`), [ontem]);
+  assert.equal((await api.mari("GET", `/folgas?de=${ontem}`)).status, 400);
+});
+
 describe("validação do pedido", () => {
   test("recusa dados ruins sem gravar nada", async () => {
     const ruins = [
@@ -176,6 +186,19 @@ describe("validação do pedido", () => {
       assert.equal((await semChave.chamar("POST", "/api/pedidos", pedido())).status, 500);
     } finally {
       await semChave.fechar();
+    }
+  });
+
+  test("verificação vencida tem código próprio, para o site reenviar; chave errada não culpa a cliente", async () => {
+    const vencida = await pedir({ turnstile: "vencido" });
+    assert.deepEqual([vencida.status, vencida.dados.erro], [403, "verificacao_vencida"]);
+    const chaveErrada = await subirApi({ segredo: "colada-errado" });
+    try {
+      const r = await chaveErrada.chamar("POST", "/api/pedidos", pedido());
+      assert.deepEqual([r.status, r.dados.erro], [503, "verificacao_fora_do_ar"]);
+      assert.match(r.dados.mensagem, /WhatsApp/);
+    } finally {
+      await chaveErrada.fechar();
     }
   });
 
@@ -211,6 +234,22 @@ describe("painel da Mari", () => {
     assert.equal((await api.mari("POST", "/agendamentos", pedido({ hora: "23:30" }))).status, 400);
     const folga = await api.mari("POST", "/folgas", { data: dia });
     assert.equal(folga.dados.agendamentosNoPeriodo, 1);
+  });
+
+  test("intervalo extra soma com o dos Ajustes, fecha o horário no site e barra outra cliente", async () => {
+    // 9h às 10h, mais 10 min dos Ajustes e 37 extras: livre às 10h47
+    assert.equal((await api.mari("POST", "/agendamentos", pedido({ intervaloExtra: 37 }))).status, 201);
+    const [a] = (await api.mari("GET", `/agendamentos?de=${dia}&ate=${dia}`)).dados.agendamentos;
+    assert.deepEqual([a.fim, a.livreEm], ["10:00", "10:47"]);
+    assert.equal((await api.livres(1, dia))[0], "11:00");
+    assert.equal((await api.mari("POST", "/agendamentos", pedido({ hora: "10:30" }))).status, 409);
+    for (const intervaloExtra of [0, -5, 241, 1.5, "10", null]) {
+      assert.equal((await api.mari("POST", "/agendamentos", pedido({ hora: "15:00", intervaloExtra }))).status, 400, String(intervaloExtra));
+    }
+    // O pedido do site não escolhe intervalo
+    await pedir({ hora: "15:00", intervaloExtra: 200 });
+    const todosDoDia = (await api.mari("GET", `/agendamentos?de=${dia}&ate=${dia}`)).dados.agendamentos;
+    assert.equal(todosDoDia.at(-1).livreEm, "16:10");
   });
 
   test("edita serviço sem mexer no que já foi marcado", async () => {

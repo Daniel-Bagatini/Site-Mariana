@@ -1,6 +1,7 @@
 // Entrada do servidor. Tudo passa por aqui, menos imagens, estilos e scripts do site, que a
 // Cloudflare entrega direto (veja "_routes.json" em ferramentas/montar.js).
 import * as acesso from "./acesso.js";
+import * as financeiro from "./financeiro.js";
 import { limitarTentativas } from "./limite.js";
 import { servirPainel, servirSite } from "./paginas.js";
 import * as painel from "./painel.js";
@@ -26,6 +27,14 @@ const ROTAS_DO_PAINEL = {
   "GET /api/painel/agendamentos": painel.listarAgendamentos,
   "POST /api/painel/agendamentos": painel.lancarAgendamento,
   "PUT /api/painel/agendamentos/:id": painel.mudarSituacao,
+  "PUT /api/painel/valores/:id": financeiro.mudarValor, // o id é o do agendamento
+  "GET /api/painel/resumo": financeiro.verResumo,
+  "POST /api/painel/ganhos": financeiro.criarGanho,
+  "PUT /api/painel/ganhos/:id": financeiro.editarGanho,
+  "DELETE /api/painel/ganhos/:id": financeiro.apagarGanho,
+  "POST /api/painel/despesas": financeiro.criarDespesa,
+  "PUT /api/painel/despesas/:id": financeiro.editarDespesa,
+  "DELETE /api/painel/despesas/:id": financeiro.apagarDespesa,
   "GET /api/painel/folgas": painel.listarFolgas,
   "POST /api/painel/folgas": painel.criarFolga,
   "DELETE /api/painel/folgas/:id": painel.apagarFolga,

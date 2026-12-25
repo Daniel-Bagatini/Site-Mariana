@@ -14,6 +14,32 @@ Guia para revisar o projeto depois. Explica as ideias; os detalhes estão coment
 O navegador nunca fala direto com o banco. Tudo passa pela API, porque o que roda no navegador
 pode ser alterado por qualquer pessoa. Por isso a tela ajuda, mas quem decide é o servidor.
 
+## Por onde começar a ler
+
+Nesta ordem, cada arquivo usa o que o anterior explicou:
+
+1. `banco/migracoes/`, em ordem de número: o que o site guarda. Dá para entender o projeto inteiro só pelas tabelas.
+2. `servidor/index.js`: a lista de endereços da API e qual função atende cada um. É o índice do servidor.
+3. `servidor/horarios.js`: as contas de horário livre, sem banco nem tela no meio.
+4. `servidor/publico.js` e `servidor/agendamentos.js`: o caminho de um pedido, da chegada até a gravação.
+5. `js/agenda.js`: a mesma história vista do navegador da cliente.
+6. `painel/pecas.js`, `painel/calendario.js` e `painel/painel.js`: as telas da Mari.
+7. `servidor/financeiro.js` e `painel/resumo.js`: um bom par para ver servidor e tela trabalhando juntos.
+
+Para seguir uma função, procure pelo nome dela no projeto inteiro (no VS Code, `Ctrl+Shift+F`).
+
+### Símbolos que aparecem muito
+
+| Símbolo | Significado | Exemplo |
+|---|---|---|
+| `a ?? b` | usa `b` se `a` for `null` ou `undefined` | `valor ?? 0` |
+| `a ??= b` | só preenche `a` se ainda estiver vazio | `mes ??= primeiroDoMes(hoje())` |
+| `a?.b` | se `a` não existir, devolve `undefined` em vez de dar erro | `d?.descricao` |
+| `...lista` | espalha os itens de uma lista dentro de outra | `[...folgas, ...clientes]` |
+| `...(x && { y })` | só inclui `y` se `x` for verdadeiro | envio do formulário de folga |
+| `const { a, b } = obj` | tira `a` e `b` de dentro de um objeto | `const { folgas } = await api(...)` |
+| `async` / `await` | espera a resposta (da API, do banco) sem travar a página | `await api("GET", "folgas")` |
+
 ## O caminho de um pedido
 
 ```mermaid
@@ -79,6 +105,11 @@ gravação, e `traduzirErroDoBanco` transforma esse código em uma mensagem para
 Há três barreiras: a rota pública não lê nenhuma situação enviada; `gravarPedidoDoSite` sempre
 grava "pendente"; e o gatilho `pedido_do_site_entra_pendente` recusa qualquer outra coisa.
 
+### Intervalo entre clientes
+Cada agendamento guarda `fim_min`, quando o serviço acaba, e `livre_em_min`, quando a próxima pode começar.
+A diferença é o intervalo: o dos Ajustes, mais o que a Mari escolher em "Marcar cliente". Todas as contas de
+horário livre usam `livre_em_min`, então o intervalo não precisa de nenhuma regra à parte.
+
 ### Fuso horário
 Os servidores da Cloudflare usam UTC, três horas à frente de São Paulo. Às 22h daqui, lá já é
 amanhã. `agoraEmSaoPaulo` resolve isso, e o site usa o "hoje" que vem da API, não o do celular.
@@ -94,7 +125,22 @@ que um nome contenha um programa (*XSS*).
 
 ### Turnstile
 O navegador recebe um código da Cloudflare dizendo que ali há uma pessoa. O servidor confirma esse
-código com a Cloudflare antes de gravar. Cada código vale uma vez.
+código com a Cloudflare antes de gravar. Cada código vale uma vez e por 5 minutos; se vencer, o site
+pede outro e reenvia sozinho. Se a chave secreta estiver errada, nenhum pedido passa: a cliente vê o aviso
+para chamar no WhatsApp, e o motivo aparece em `npx wrangler pages deployment tail`.
+
+### Ganhos, despesas e lucro
+`servidor/financeiro.js` faz as contas, e `painel/resumo.js` só mostra. As regras:
+
+- Conta como ganho o atendimento **confirmado que já terminou**. O que ainda vai acontecer aparece como
+  "ainda por atender". Pedido sem resposta, recusado ou cancelado não conta.
+- O preço do serviço é **copiado** para o agendamento quando ele é marcado. Mudar o preço depois não altera
+  o passado, só completa os que estavam sem valor. A Mari pode corrigir o valor de cada atendimento.
+- **Ganho por fora** é um serviço que a Mari fez sem passar pela agenda. Fica em uma tabela própria (`ganhos`),
+  porque não ocupa horário, e soma nos ganhos e nos trabalhos do mesmo tipo.
+- Lucro = ganhos menos despesas. O site aberto nunca mostra preços.
+- Dinheiro é guardado em **centavos**, como número inteiro. Em computador, `0.1 + 0.2` dá
+  `0.30000000000000004`; com inteiros, a conta é exata.
 
 ### Limite de tentativas
 `servidor/limite.js` conta as chamadas de cada endereço de internet: 20 pedidos por hora e 40 chamadas à
@@ -146,6 +192,25 @@ Depois da passkey, o navegador guarda um código em um cookie. `HttpOnly` impede
 ### Celular perdido
 Em Ajustes > Aparelhos com acesso, remover o aparelho apaga a chave e derruba a sessão na hora.
 
+## Como o painel desenha a tela
+
+Cada aba é uma função que busca os dados e **devolve uma lista de elementos**; `abrirAba`, no fim de
+`painel/painel.js`, põe essa lista na tela. Depois de salvar algo, o painel refaz a aba inteira com dados
+novos do servidor.
+
+```mermaid
+flowchart LR
+  T[Toque da Mari] --> A[Função da aba]
+  A -->|GET| S[servidor/]
+  S --> B[(Banco)]
+  S -->|dados em JSON| A
+  A -->|elementos| E[abrirAba põe na tela]
+  F[Salvar em uma janela] -->|POST, PUT ou DELETE| S
+  F --> E
+```
+
+`GET` lê, `POST` cria, `PUT` altera e `DELETE` apaga. A lista completa está em `servidor/index.js`.
+
 ## Onde mexer
 
 | Quero mudar | Arquivo |
@@ -155,6 +220,10 @@ Em Ajustes > Aparelhos com acesso, remover o aparelho apaga a chave e derruba a 
 | Comportamento da agenda | `js/agenda.js` |
 | Regra de quais horários aparecem | `servidor/horarios.js` |
 | Telas do painel | `painel/painel.js` e `painel/painel.css` |
+| Calendário das abas Agenda e Resumo | `painel/calendario.js` |
+| Aba Resumo (ganhos e despesas) | `painel/resumo.js` |
+| Botões, formulários, datas e dinheiro do painel | `painel/pecas.js` |
+| O que conta como ganho | `servidor/financeiro.js` |
 | Mensagens prontas do WhatsApp | `MENSAGENS`, em `painel/painel.js` |
 | Login e aparelhos | `servidor/acesso.js` |
 | O que é aceito em cada campo | `servidor/validacao.js` |

@@ -6,11 +6,17 @@
 // endereço disfarçado, como "/assets/..%2Fpainel/painel.js", chega a eles sem passar por aqui.
 import paginaDoPainel from "../painel/index.html" with { type: "text" };
 import scriptDoPainel from "../painel/painel.js" with { type: "text" };
+import scriptDoCalendario from "../painel/calendario.js" with { type: "text" };
+import scriptDasPecas from "../painel/pecas.js" with { type: "text" };
+import scriptDoResumo from "../painel/resumo.js" with { type: "text" };
 import { lerSessao } from "./sessao.js";
 
 const FECHADOS = {
   "/painel/": [paginaDoPainel, "text/html; charset=utf-8"],
   "/painel/painel.js": [scriptDoPainel, "text/javascript; charset=utf-8"],
+  "/painel/calendario.js": [scriptDoCalendario, "text/javascript; charset=utf-8"],
+  "/painel/pecas.js": [scriptDasPecas, "text/javascript; charset=utf-8"],
+  "/painel/resumo.js": [scriptDoResumo, "text/javascript; charset=utf-8"],
 };
 // Estes ficam na pasta pública: a tela de entrada precisa deles antes do login
 const ABERTOS = new Set(["/painel/entrar", "/painel/entrar.js", "/painel/comum.js", "/painel/painel.css"]);
