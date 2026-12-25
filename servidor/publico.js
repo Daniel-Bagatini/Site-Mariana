@@ -1,6 +1,7 @@
 // Parte aberta da API: serviços, horários livres e envio de pedidos. Nunca devolve dados de clientes.
 import { buscarServico, gravarPedidoDoSite, lerConfiguracao } from "./agendamentos.js";
 import { agoraEmSaoPaulo, iniciosDoDia, iniciosLivres, paraHora, somarDias, ultimoDiaAberto } from "./horarios.js";
+import { limitarTentativas } from "./limite.js";
 import { conferirTurnstile } from "./turnstile.js";
 import {
   ErroDoPedido, lerJson, validarData, validarHora, validarServico, validarTelefone, validarTexto,
@@ -65,7 +66,8 @@ export async function verHorarios({ banco, url }) {
 }
 
 /** Recebe o pedido da cliente. A situação não é lida do corpo: sempre nasce pendente. */
-export async function criarPedido({ banco, env, request }) {
+export async function criarPedido(contexto) {
+  const { banco, env, request } = contexto;
   const corpo = await lerJson(request);
   const idDoServico = validarServico(corpo.servico);
   const data = validarData(corpo.data);
@@ -73,6 +75,7 @@ export async function criarPedido({ banco, env, request }) {
   const cliente = validarTexto(corpo.nome, "Nome", 2, 80);
   const telefone = validarTelefone(corpo.telefone);
   // Depois da validação, que é barata, e antes de consultar o banco
+  await limitarTentativas(contexto, "pedido", 20, 60);
   await conferirTurnstile(env, corpo.turnstile);
 
   const [servico, configuracao, agendaDo] = await Promise.all([

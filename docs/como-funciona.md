@@ -2,13 +2,13 @@
 
 Guia para revisar o projeto depois. Explica as ideias; os detalhes estão comentados em cada arquivo.
 
-## As três partes
+## As partes
 
 | Parte | Onde roda | Pasta |
 |---|---|---|
 | **Site**: o que a cliente vê | No navegador dela | `index.html`, `css/`, `js/` |
 | **Painel**: o que a Mari usa | No navegador dela, só com login | `painel/` |
-| **API**: confere e responde | Na Cloudflare (Workers) | `servidor/` |
+| **API**: confere e responde | Na Cloudflare (Pages) | `servidor/` |
 | **Banco**: guarda tudo | Na Cloudflare (D1, que é um SQLite) | `banco/` |
 
 O navegador nunca fala direto com o banco. Tudo passa pela API, porque o que roda no navegador
@@ -96,11 +96,22 @@ que um nome contenha um programa (*XSS*).
 O navegador recebe um código da Cloudflare dizendo que ali há uma pessoa. O servidor confirma esse
 código com a Cloudflare antes de gravar. Cada código vale uma vez.
 
+### Limite de tentativas
+`servidor/limite.js` conta as chamadas de cada endereço de internet: 20 pedidos por hora e 40 chamadas à
+entrada do painel a cada 10 minutos. Passou disso, a resposta é "espere um pouco". O banco guarda só um
+resumo do endereço, e apaga quando o prazo vence.
+
+### O que vai ao ar
+`ferramentas/montar.js` copia para `publicar/` só os arquivos do site e junta o servidor em um arquivo.
+Imagens, estilos e scripts são entregues direto pela Cloudflare; o resto passa por `servidor/index.js`.
+
 ## Como o painel fica fechado
 
 Saber o endereço não basta. Há duas portas, e as duas ficam no servidor:
 
 1. **A página** (`servidor/paginas.js`): sem login, qualquer endereço em `/painel` leva à tela de entrada.
+   Os arquivos do painel ficam dentro do servidor, e não na pasta pública, para nenhum endereço
+   disfarçado chegar a eles.
 2. **Os dados** (`exigirMari`, em `servidor/sessao.js`): cada chamada a `/api/painel/...` confere o login
    de novo. Esta é a que importa: mesmo com os arquivos do painel em mãos, não viria dado nenhum.
 
@@ -148,6 +159,8 @@ Em Ajustes > Aparelhos com acesso, remover o aparelho apaga a chave e derruba a 
 | Login e aparelhos | `servidor/acesso.js` |
 | O que é aceito em cada campo | `servidor/validacao.js` |
 | Endereços da API | `servidor/index.js` |
+| Limite de tentativas | os números em `servidor/index.js` e `servidor/publico.js` |
+| O que vai ao ar | `ferramentas/montar.js` |
 | Tabelas e gatilhos | nova migração em `banco/migracoes/` |
 | Serviços e expediente iniciais | `banco/dados-iniciais.sql` |
 

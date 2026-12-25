@@ -20,14 +20,14 @@ const { outputFiles: [{ text: programa }] } = await build({
   entryPoints: ["servidor/index.js"], bundle: true, format: "esm", target: "es2024", write: false,
 });
 
-export async function subirApi({ segredo = "segredo-de-teste" } = {}) {
+export async function subirApi({ segredo = "segredo-de-teste", endereco } = {}) {
   const mf = new Miniflare(convertV4MiniflareOptions({
     modules: [{ type: "ESModule", path: "index.js", contents: programa }],
     // No lugar dos arquivos do site: basta saber que o servidor deixou passar
-    serviceBindings: { ARQUIVOS: (request) => new Response(`arquivo ${new URL(request.url).pathname}`) },
+    serviceBindings: { ASSETS: (request) => new Response(`arquivo ${new URL(request.url).pathname}`) },
     compatibilityDate: "2026-12-15",
     d1Databases: ["BANCO"],
-    bindings: segredo ? { TURNSTILE_SEGREDO: segredo } : {},
+    bindings: { ...(segredo && { TURNSTILE_SEGREDO: segredo }), ...(endereco && { ENDERECO: endereco }) },
     // Turnstile de mentira: só aprova a resposta "humano". Nada sai para a internet.
     outboundService: async (request) => {
       if (request.url !== "https://challenges.cloudflare.com/turnstile/v0/siteverify") return new Response("", { status: 500 });
@@ -49,7 +49,7 @@ export async function subirApi({ segredo = "segredo-de-teste" } = {}) {
   async function chamar(metodo, caminho, corpo, cabecalhos = {}) {
     const r = await mf.dispatchFetch(ORIGEM + caminho, {
       method: metodo,
-      headers: { ...(corpo === undefined ? {} : { "content-type": "application/json" }), ...cabecalhos },
+      headers: { ...(corpo === undefined ? {} : { "content-type": "application/json" }), "cf-connecting-ip": novoIp(), ...cabecalhos },
       body: corpo === undefined ? undefined : typeof corpo === "string" ? corpo : JSON.stringify(corpo),
     });
     const texto = await r.text();
@@ -73,6 +73,10 @@ export function segundaQueVem() {
   while (diaDaSemana(data) !== 1) data = somarDias(data, 1);
   return data;
 }
+
+// Cada chamada vem de uma internet diferente, para o limite de tentativas não atrapalhar os outros testes
+let ip = 0;
+const novoIp = () => `10.${(ip += 1) >> 16}.${(ip >> 8) & 255}.${ip & 255}`;
 
 let numero = 10000000;
 export const pedido = (outros = {}) => ({

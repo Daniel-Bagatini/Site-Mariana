@@ -1,7 +1,8 @@
-// Entrada do servidor. Os arquivos do site são entregues direto pela Cloudflare; só /api e /painel
-// passam por aqui (veja "run_worker_first" em wrangler.jsonc).
+// Entrada do servidor. Tudo passa por aqui, menos imagens, estilos e scripts do site, que a
+// Cloudflare entrega direto (veja "_routes.json" em ferramentas/montar.js).
 import * as acesso from "./acesso.js";
-import { servirPainel } from "./paginas.js";
+import { limitarTentativas } from "./limite.js";
+import { servirPainel, servirSite } from "./paginas.js";
 import * as painel from "./painel.js";
 import * as publico from "./publico.js";
 import { conferirOrigem, exigirMari } from "./sessao.js";
@@ -62,6 +63,7 @@ async function atender(request, env, url) {
     rota = ROTAS_DO_PAINEL[`${request.method} ${base}${id ? "/:id" : ""}`];
   } else if (url.pathname.startsWith("/api/acesso/")) {
     conferirOrigem(request, url);
+    await limitarTentativas(contexto, "acesso", 40, 10);
     rota = ROTAS_DE_ENTRADA[`${request.method} ${url.pathname}`];
   } else {
     rota = ROTAS_PUBLICAS[`${request.method} ${url.pathname}`];
@@ -74,9 +76,16 @@ async function atender(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // O Pages mantém no ar um endereço extra para cada versão publicada. Todos levam ao oficial,
+    // para uma versão antiga não continuar recebendo pedidos.
+    if (env.ENDERECO && url.hostname !== env.ENDERECO) {
+      url.hostname = env.ENDERECO;
+      return Response.redirect(url, 308);
+    }
     try {
       if (/^\/painel(\/|$)/.test(url.pathname)) return await servirPainel(request, env, url);
-      return await atender(request, env, url);
+      if (url.pathname.startsWith("/api/")) return await atender(request, env, url);
+      return await servirSite(request, env, url);
     } catch (erro) {
       if (erro instanceof ErroDoPedido) return responder({ erro: erro.codigo, mensagem: erro.message }, erro.status);
       // Erro inesperado: o detalhe fica só no registro, nunca na resposta
