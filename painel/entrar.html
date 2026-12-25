@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar | Painel da Mari</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a2312">
+  <link rel="icon" href="/assets/marca.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/painel/painel.css">
+</head>
+<body class="entrada">
+  <main>
+    <h1>Painel da Mari</h1>
+
+    <form data-entrar hidden>
+      <button class="botao claro">Entrar</button>
+      <p>Use sua digital, seu rosto ou o bloqueio de tela.</p>
+    </form>
+
+    <form data-cadastrar hidden>
+      <p>Este convite cadastra o aparelho que você está usando agora.</p>
+      <label>Nome do aparelho
+        <input name="nome" value="Celular da Mari" required minlength="2" maxlength="40" autocomplete="off">
+      </label>
+      <button class="botao claro">Cadastrar este aparelho</button>
+    </form>
+
+    <p class="entrada-aviso" data-aviso role="alert"></p>
+    <noscript><p>Ative o JavaScript do navegador para entrar.</p></noscript>
+  </main>
+  <script type="module" src="/painel/entrar.js"></script>
+</body>
+</html>

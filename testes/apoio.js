@@ -1,5 +1,6 @@
 // Sobe a API de verdade (mesmo motor da Cloudflare) com um banco vazio em memória.
 import { readFile, readdir } from "node:fs/promises";
+import { build } from "esbuild";
 import { convertV4MiniflareOptions, Miniflare, Response } from "miniflare";
 import { unstable_splitSqlQuery as separarSql } from "wrangler";
 import { agoraEmSaoPaulo, diaDaSemana, somarDias } from "../servidor/horarios.js";
@@ -14,11 +15,16 @@ const DADOS = `
 export const ORIGEM = "http://localhost";
 const CODIGO = "codigo-de-teste";
 
+// Junta a API e a biblioteca de passkeys em um arquivo só, como o Wrangler faz ao publicar
+const { outputFiles: [{ text: programa }] } = await build({
+  entryPoints: ["servidor/index.js"], bundle: true, format: "esm", target: "es2024", write: false,
+});
+
 export async function subirApi({ segredo = "segredo-de-teste" } = {}) {
   const mf = new Miniflare(convertV4MiniflareOptions({
-    // O primeiro da lista é a entrada
-    modules: ["index.js", ...(await readdir("servidor")).filter((a) => a !== "index.js")]
-      .map((a) => ({ type: "ESModule", path: `servidor/${a}` })),
+    modules: [{ type: "ESModule", path: "index.js", contents: programa }],
+    // No lugar dos arquivos do site: basta saber que o servidor deixou passar
+    serviceBindings: { ARQUIVOS: (request) => new Response(`arquivo ${new URL(request.url).pathname}`) },
     compatibilityDate: "2026-12-15",
     d1Databases: ["BANCO"],
     bindings: segredo ? { TURNSTILE_SEGREDO: segredo } : {},
@@ -36,7 +42,9 @@ export async function subirApi({ segredo = "segredo-de-teste" } = {}) {
   const pasta = "banco/migracoes/";
   for (const arquivo of (await readdir(pasta)).sort()) await rodarSql(await readFile(pasta + arquivo, "utf8"));
   await rodarSql(DADOS);
-  await banco.prepare("INSERT INTO sessoes VALUES (?, '2999-01-01T00:00:00Z')").bind(await resumir(CODIGO)).run();
+  await rodarSql(`
+    INSERT INTO acessos (id, credencial, chave_publica, contador, nome) VALUES (1, 'x', 'x', 0, 'Aparelho de teste');
+    INSERT INTO sessoes VALUES ('${await resumir(CODIGO)}', 1, '2999-01-01T00:00:00Z');`);
 
   async function chamar(metodo, caminho, corpo, cabecalhos = {}) {
     const r = await mf.dispatchFetch(ORIGEM + caminho, {
@@ -45,11 +53,13 @@ export async function subirApi({ segredo = "segredo-de-teste" } = {}) {
       body: corpo === undefined ? undefined : typeof corpo === "string" ? corpo : JSON.stringify(corpo),
     });
     const texto = await r.text();
-    return { status: r.status, texto, dados: JSON.parse(texto) };
+    return { status: r.status, texto, dados: JSON.parse(texto), cookie: r.headers.get("set-cookie") };
   }
   return {
     banco,
     chamar,
+    pagina: (caminho, cookie = "", metodo = "GET") =>
+      mf.dispatchFetch(ORIGEM + caminho, { method: metodo, headers: { cookie }, redirect: "manual" }),
     mari: (metodo, caminho, corpo) => chamar(metodo, `/api/painel${caminho}`, corpo, { cookie: `__Host-sessao=${CODIGO}`, origin: ORIGEM }),
     livres: async (servico, data) => (await chamar("GET", `/api/horarios?servico=${servico}`)).dados.dias[data] ?? [],
     limpar: () => banco.batch([banco.prepare("DELETE FROM agendamentos"), banco.prepare("DELETE FROM folgas")]),

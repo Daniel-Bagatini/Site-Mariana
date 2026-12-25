@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Painel da Mari</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a2312">
+  <link rel="icon" href="/assets/marca.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/painel/painel.css">
+</head>
+<body>
+  <header class="topo"><h1 data-titulo tabindex="-1">Pedidos</h1></header>
+
+  <nav class="abas" aria-label="Painel">
+    <a href="#pedidos">Pedidos <span class="contador" data-contador hidden></span></a>
+    <a href="#agenda">Agenda</a>
+    <a href="#folgas">Folgas</a>
+    <a href="#ajustes">Ajustes</a>
+  </nav>
+
+  <main data-conteudo></main>
+  <p class="aviso" data-aviso role="status"></p>
+
+  <dialog data-janela aria-labelledby="janela-titulo"></dialog>
+  <noscript><p>Ative o JavaScript do navegador para usar o painel.</p></noscript>
+  <script type="module" src="/painel/painel.js"></script>
+</body>
+</html>

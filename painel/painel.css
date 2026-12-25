@@ -1,0 +1,142 @@
+/* Painel da Mari: pensado para o celular, na mesma identidade do site */
+body {
+  margin: 0; padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  background: #f4f7f4; color: var(--texto); font: 400 1.0625rem/1.5 "Figtree", system-ui, sans-serif;
+}
+:focus-visible { outline: 3px solid var(--esmalte); outline-offset: 3px; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+h2 { color: var(--mata); font: 400 1.75rem/1.2 "Playball", cursive; }
+
+.topo {
+  display: flex; align-items: end; justify-content: center; min-height: 8rem; padding: 1.25rem;
+  background: linear-gradient(rgb(4 20 9 / .2), rgb(4 20 9 / .7)), var(--mata) url("../assets/fundo/folhagem-celular.webp") 50% 40% / cover;
+  color: var(--branco);
+}
+.topo h1 { width: 100%; max-width: 40rem; font: 400 2.75rem/1 "Playball", cursive; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; max-width: 42.5rem; margin: 0 auto; padding: 1.25rem; }
+main[aria-busy="true"] { opacity: .55; }
+
+/* Abas embaixo, ao alcance do polegar */
+.abas {
+  position: fixed; inset: auto 0 0; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom); background: var(--mata); color: var(--branco);
+}
+.abas a {
+  display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 3.75rem;
+  border-top: 3px solid transparent; color: inherit; font-weight: 500; text-decoration: none;
+}
+.abas a[aria-current] { border-color: var(--branco); font-weight: 700; }
+.abas a:focus-visible { outline-color: var(--branco); outline-offset: -5px; }
+.contador {
+  min-width: 1.5rem; padding: 0 .4rem; border-radius: 1rem; background: var(--esmalte);
+  font-size: .875rem; font-weight: 700; line-height: 1.5rem; text-align: center;
+}
+
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: .5rem 1.25rem;
+  border: 2px solid transparent; background: none; color: var(--mata);
+  font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer;
+}
+.botao:disabled { opacity: .5; cursor: default; }
+.botao.cheio { background: var(--esmalte); color: var(--branco); }
+.botao.vazado { border-color: #b9c6bb; background: var(--branco); }
+.botao.whatsapp { border-color: var(--folha); background: var(--branco); color: var(--folha); }
+.botao.claro { background: var(--branco); color: var(--mata); }
+.botao.largo { width: 100%; }
+.botoes { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.botoes > * { flex: 1 1 8rem; }
+
+/* Cartão: a hora é uma unha, pintada quando confirmado e só com contorno enquanto espera */
+.cartao {
+  display: grid; grid-template-columns: 5.25rem 1fr; gap: .25rem 1rem; padding: 1rem;
+  background: var(--branco); border-radius: 3px; box-shadow: 0 1px 4px rgb(10 35 18 / .16);
+}
+.unha {
+  display: grid; place-content: center start; align-self: start; min-height: 3.25rem; padding-left: .7rem;
+  border: 2px solid var(--esmalte); border-radius: 5px 3rem 3rem 5px / 5px 50% 50% 5px;
+  color: var(--esmalte); font-size: 1.1875rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.confirmado .unha { background: var(--esmalte); color: var(--branco); }
+.recusado .unha, .cancelado .unha { border-color: #8b968d; color: #5d6b61; text-decoration: line-through; }
+.cartao h3 { color: var(--mata); font-size: 1.1875rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.cartao-dia { color: var(--mata); font-weight: 600; }
+.cartao-dia::first-letter, .dia-titulo::first-letter, .lista strong::first-letter { text-transform: uppercase; }
+.cartao-detalhe { font-size: .9375rem; }
+.cartao .botoes { grid-column: 1 / -1; margin-top: .75rem; }
+.botoes > .resultado { flex: 0 1 auto; margin-right: auto; color: var(--mata); font-weight: 600; }
+
+.semana { display: grid; grid-template-columns: 2.9rem 1fr 2.9rem; align-items: center; text-align: center; }
+.semana h2 { font-size: 1.5rem; }
+.seta { padding: 0; font-size: 2rem; line-height: 1; }
+.dia { display: grid; gap: .6rem; }
+.dia-titulo { padding-top: .5rem; color: var(--mata); font-size: 1.0625rem; font-weight: 600; }
+.hoje .dia-titulo { color: var(--esmalte); }
+.dia-folga { color: var(--folha); font-weight: 600; }
+.dia-vazio { font-size: .9375rem; }
+.vazio { padding: 2.5rem 0; text-align: center; }
+
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+label { display: block; color: var(--mata); font-weight: 500; }
+input, select {
+  display: block; width: 100%; min-height: 2.9rem; margin-top: .3rem; padding: .5rem .7rem;
+  border: 1px solid #7d8a80; border-radius: 3px; background: var(--branco); color: var(--texto); font: inherit;
+}
+.marcar { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; }
+.marcar input { flex: none; width: 1.4rem; min-height: 0; height: 1.4rem; margin: 0; accent-color: var(--esmalte); }
+.dupla, .horas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: .75rem; }
+.nota { font-size: .9375rem; }
+.erro { color: var(--esmalte); font-weight: 600; }
+.erro:empty { display: none; }
+
+.lista { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.lista li {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem;
+  background: var(--branco); border-radius: 3px; box-shadow: 0 1px 4px rgb(10 35 18 / .16);
+}
+.lista li > div { min-width: 0; overflow-wrap: anywhere; }
+.lista strong { display: block; color: var(--mata); font-weight: 600; }
+.lista span { font-size: .9375rem; }
+.apagado strong { color: #5d6b61; font-weight: 500; }
+
+.secao { background: var(--branco); border-radius: 3px; box-shadow: 0 1px 4px rgb(10 35 18 / .16); }
+.secao summary { padding: 1rem; color: var(--mata); font-size: 1.125rem; font-weight: 600; cursor: pointer; }
+.secao > :not(summary) { margin: 0 1rem 1rem; }
+.secao .lista li { padding: .75rem 0; border-bottom: 1px solid #dde4de; border-radius: 0; box-shadow: none; }
+.expediente { min-width: 0; margin: 0; padding: 0 0 1rem; border: 0; border-bottom: 1px solid #dde4de; }
+
+dialog {
+  width: min(28rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.5rem; border: 0; border-radius: 3px;
+  background: var(--branco); color: var(--texto); box-shadow: 0 12px 40px rgb(10 35 18 / .4);
+}
+dialog[open] { display: grid; gap: 1rem; }
+dialog::backdrop { background: rgb(4 20 9 / .7); }
+
+.aviso {
+  position: fixed; inset: auto 1rem calc(4.75rem + env(safe-area-inset-bottom)); z-index: 3; max-width: 40rem; margin: 0 auto; padding: .9rem 1.1rem;
+  background: var(--folha); color: var(--branco); border-radius: 3px; font-weight: 600;
+}
+.aviso:empty { display: none; }
+
+/* Tela de entrada */
+.entrada {
+  display: grid; place-items: center; min-height: 100svh; padding: 0;
+  background: linear-gradient(rgb(4 20 9 / .55), rgb(4 20 9 / .75)), var(--mata) url("../assets/fundo/folhagem-celular.webp") center / cover;
+  color: var(--branco); text-align: center;
+}
+.entrada main { width: min(100%, 25rem); gap: 1.5rem; }
+.entrada h1 { font: 400 3.5rem/1 "Playball", cursive; }
+.entrada label { color: var(--branco); text-align: left; }
+.entrada :focus-visible { outline-color: var(--branco); }
+.entrada-aviso { font-weight: 600; }
+.entrada-aviso:empty { display: none; }
+
+/* No computador as abas sobem para baixo do título */
+@media (min-width: 48rem) {
+  body:not(.entrada) { padding-bottom: 3rem; }
+  .abas { position: sticky; top: 0; bottom: auto; grid-template-columns: repeat(4, 8rem); justify-content: center; }
+  .abas a { border-top: 0; border-bottom: 3px solid transparent; }
+  .aviso { bottom: 1.5rem; }
+  .botoes > * { flex: 0 1 auto; }
+  .entrada, .topo { background-image: linear-gradient(rgb(4 20 9 / .3), rgb(4 20 9 / .7)), url("../assets/fundo/folhagem.webp"); }
+}

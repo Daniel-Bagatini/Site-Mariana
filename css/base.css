@@ -1,0 +1,22 @@
+/* Fontes e cores usadas pelo site e pelo painel da Mari */
+@font-face {
+  font-family: "Playball";
+  src: url("../assets/fontes/playball.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("../assets/fontes/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  --mata: #0a2312;
+  --folha: #2e7d32;
+  --esmalte: #b0122b;
+  --branco: #fff;
+  --texto: #2b3a2f;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
