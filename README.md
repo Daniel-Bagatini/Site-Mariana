@@ -34,7 +34,7 @@ Quem abrir o link ganha acesso ao painel: não o publique. Os próximos aparelho
 
 ## API
 
-- `servidor/`: a API. `publico.js` é a parte aberta; `painel.js`, a da Mari, que exige login; `acesso.js` e `sessao.js`, o login; `paginas.js` protege as páginas do painel; `limite.js` segura quem tenta demais.
+- `servidor/`: a API. `publico.js` é a parte aberta; `painel.js`, a da Mari, que exige login; `acesso.js` e `sessao.js`, o login; `paginas.js` protege as páginas do painel; `financeiro.js` soma ganhos e despesas; `limite.js` segura quem tenta demais.
 - `painel/`: as telas do painel.
 - `banco/migracoes/`: estrutura do banco. Depois de publicada, uma migração não se edita: cria-se outra.
 - `ferramentas/montar.js`: monta a pasta `publicar/`, que é o que vai ao ar. Arquivo novo na raiz ou no painel fica de fora até ser liberado ali. Não edite `publicar/`: ela é refeita a cada vez.

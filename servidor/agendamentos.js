@@ -5,7 +5,7 @@ export const lerConfiguracao = (banco) => banco.prepare("SELECT * FROM configura
 
 /** Só valem os serviços ativos. */
 export async function buscarServico(banco, id) {
-  const servico = await banco.prepare("SELECT id, nome, duracao_min FROM servicos WHERE ativo = 1 AND id = ?").bind(id).first();
+  const servico = await banco.prepare("SELECT id, nome, duracao_min, preco_centavos FROM servicos WHERE ativo = 1 AND id = ?").bind(id).first();
   if (!servico) throw invalido("Esse serviço não está mais disponível.");
   return servico;
 }
@@ -28,9 +28,9 @@ async function gravar(banco, { cliente, telefone, servico, data, inicio, interva
   if (fim > 1440) throw invalido("O atendimento passaria da meia-noite.");
   try {
     await banco.prepare(
-      `INSERT INTO agendamentos (id, cliente, telefone, servico, data, inicio_min, fim_min, livre_em_min, situacao, origem)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(id, cliente, telefone, servico.nome, data, inicio, fim, fim + intervalo, situacao, origem).run();
+      `INSERT INTO agendamentos (id, cliente, telefone, servico, data, inicio_min, fim_min, livre_em_min, situacao, origem, valor_centavos)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(id, cliente, telefone, servico.nome, data, inicio, fim, fim + intervalo, situacao, origem, servico.preco_centavos).run();
   } catch (erro) {
     throw traduzirErroDoBanco(erro);
   }

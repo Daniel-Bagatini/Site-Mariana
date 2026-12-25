@@ -32,7 +32,9 @@ export async function subirApi({ segredo = "segredo-de-teste", endereco } = {}) 
     outboundService: async (request) => {
       if (request.url !== "https://challenges.cloudflare.com/turnstile/v0/siteverify") return new Response("", { status: 500 });
       const { secret, response } = await request.json();
-      return Response.json({ success: secret === "segredo-de-teste" && response === "humano" });
+      if (secret !== "segredo-de-teste") return Response.json({ success: false, "error-codes": ["invalid-input-secret"] });
+      if (response === "vencido") return Response.json({ success: false, "error-codes": ["timeout-or-duplicate"] });
+      return Response.json({ success: response === "humano", "error-codes": response === "humano" ? [] : ["invalid-input-response"] });
     },
   }));
   const banco = await mf.getD1Database("BANCO");
@@ -62,7 +64,7 @@ export async function subirApi({ segredo = "segredo-de-teste", endereco } = {}) 
       mf.dispatchFetch(ORIGEM + caminho, { method: metodo, headers: { cookie }, redirect: "manual" }),
     mari: (metodo, caminho, corpo) => chamar(metodo, `/api/painel${caminho}`, corpo, { cookie: `__Host-sessao=${CODIGO}`, origin: ORIGEM }),
     livres: async (servico, data) => (await chamar("GET", `/api/horarios?servico=${servico}`)).dados.dias[data] ?? [],
-    limpar: () => banco.batch([banco.prepare("DELETE FROM agendamentos"), banco.prepare("DELETE FROM folgas")]),
+    limpar: () => banco.batch([banco.prepare("DELETE FROM agendamentos"), banco.prepare("DELETE FROM folgas"), banco.prepare("DELETE FROM despesas"), banco.prepare("DELETE FROM ganhos")]),
     fechar: () => mf.dispose(),
   };
 }

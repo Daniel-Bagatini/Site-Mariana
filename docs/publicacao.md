@@ -26,9 +26,9 @@ Situação em 25/12/2026: site no ar, passos 1 a 8 feitos. Falta convidar a Mari
    "vars": { "ENDERECO": "nasmaosdamari.pages.dev", "TURNSTILE_CHAVE_DO_SITE": "a chave do site" },
    ```
    O banco local muda junto com o `database_id`: rode de novo `npm run banco:local`, `npm run banco:dados` e `npm run convite`.
-6. **Guardar a chave secreta.** O comando pede o valor; cole ali:
+6. **Guardar a chave secreta.** O comando busca a chave do widget, confere e guarda no projeto, sem ninguém precisar colar. Vale a partir da próxima publicação:
    ```powershell
-   npx wrangler pages secret put TURNSTILE_SEGREDO
+   npm run turnstile
    ```
 7. **Preparar o banco publicado.** O segundo comando é só desta vez: ele troca os serviços e o expediente pelos iniciais.
    ```powershell
@@ -51,6 +51,10 @@ Situação em 25/12/2026: site no ar, passos 1 a 8 feitos. Falta convidar a Mari
 1. `npm run teste`
 2. Se houver migração nova: `npx wrangler d1 migrations apply site-mariana --remote`
 3. `npm run publicar`
+
+## Se nenhum pedido passar
+
+O aviso "O envio de pedidos está com um problema agora" costuma ser a chave secreta errada. Rode `npm run turnstile` e depois `npm run publicar`. Para ver o motivo de cada recusa enquanto alguém tenta: `npx wrangler pages deployment tail`.
 
 ## Trocar para um domínio próprio
 

@@ -315,6 +315,20 @@
     prepararTurnstile();
   }
 
+  /**
+   * No celular, ir ao WhatsApp e voltar pausa a página, e a verificação pode vencer sem aviso.
+   * Nesse caso pede outra e reenvia uma vez, sem a cliente precisar fazer nada.
+   */
+  async function enviarPedido(dados) {
+    try {
+      await chamarApi("pedidos", { ...dados, turnstile: await respostaDoTurnstile() });
+    } catch (erro) {
+      if (erro.codigo !== "verificacao_vencida") throw erro;
+      reiniciarTurnstile();
+      await chamarApi("pedidos", { ...dados, turnstile: await respostaDoTurnstile() });
+    }
+  }
+
   formulario.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (enviar.disabled) return;
@@ -322,10 +336,9 @@
     enviar.textContent = "Enviando…";
     erroDoPedido.textContent = "";
     try {
-      await chamarApi("pedidos", {
+      await enviarPedido({
         servico: servico.id, data: chave(escolha.dia), hora: escolha.hora,
         nome: formulario.elements.nome.value, telefone: formulario.elements.telefone.value,
-        turnstile: await respostaDoTurnstile(),
       });
       tituloDoPedido.textContent = "Pedido enviado";
       formulario.hidden = true;

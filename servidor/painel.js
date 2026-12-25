@@ -2,6 +2,7 @@
 import {
   buscarServico, gravarLancamentoDaMari, lerConfiguracao, traduzirErroDoBanco,
 } from "./agendamentos.js";
+import { validarValor } from "./financeiro.js";
 import { agoraEmSaoPaulo, paraHora, somarDias } from "./horarios.js";
 import {
   ErroDoPedido, invalido, lerJson, validarData, validarHora, validarInteiro, validarServico, validarTelefone,
@@ -33,12 +34,16 @@ export async function listarAgendamentos({ banco, url }) {
     agendamentos: results.map((a) => ({
       id: a.id, cliente: a.cliente, telefone: a.telefone, servico: a.servico, data: a.data,
       inicio: paraHora(a.inicio_min), fim: paraHora(a.fim_min),
+      livreEm: paraHora(Math.min(a.livre_em_min, 1440)), // fim mais o intervalo
       situacao: a.situacao, origem: a.origem, criadoEm: a.criado_em,
     })),
   };
 }
 
-/** Lançamento manual: pode ficar no almoço, fora do expediente ou em folga, mas nunca sobre outro horário. */
+/**
+ * Lançamento manual: pode ficar no almoço, fora do expediente ou em folga, mas nunca sobre outro horário.
+ * `intervaloExtra` (minutos) soma com o intervalo dos Ajustes e fecha o horário seguinte só nesse dia.
+ */
 export async function lancarAgendamento({ banco, request }) {
   const corpo = await lerJson(request);
   const idDoServico = validarServico(corpo.servico);
@@ -48,8 +53,9 @@ export async function lancarAgendamento({ banco, request }) {
     data: validarData(corpo.data),
     inicio: validarHora(corpo.hora),
   };
+  const extra = corpo.intervaloExtra === undefined ? 0 : validarInteiro(corpo.intervaloExtra, "Intervalo", 1, 240);
   const [servico, configuracao] = await Promise.all([buscarServico(banco, idDoServico), lerConfiguracao(banco)]);
-  const id = await gravarLancamentoDaMari(banco, { ...dados, servico, intervalo: configuracao.intervalo_min });
+  const id = await gravarLancamentoDaMari(banco, { ...dados, servico, intervalo: configuracao.intervalo_min + extra });
   return { id, situacao: "confirmado" };
 }
 
@@ -67,10 +73,13 @@ export async function mudarSituacao({ banco, request, id }) {
 }
 
 // ---- Folgas ----
-/** Só de hoje em diante: as que passaram não interessam mais. */
-export async function listarFolgas({ banco }) {
-  const { results } = await banco.prepare("SELECT * FROM folgas WHERE data >= ? ORDER BY data, inicio_min")
-    .bind(agoraEmSaoPaulo().data).all();
+/** As de um período, para o calendário. Sem datas, de hoje em diante: as que passaram não interessam mais. */
+export async function listarFolgas({ banco, url }) {
+  const temPeriodo = url.searchParams.has("de") || url.searchParams.has("ate");
+  const de = temPeriodo ? validarData(url.searchParams.get("de"), "Data inicial") : agoraEmSaoPaulo().data;
+  const ate = temPeriodo ? validarData(url.searchParams.get("ate"), "Data final") : "9999-12-31";
+  const { results } = await banco.prepare("SELECT * FROM folgas WHERE data BETWEEN ? AND ? ORDER BY data, inicio_min")
+    .bind(de, ate).all();
   return { folgas: results.map((f) => ({ id: f.id, data: f.data, inicio: paraHora(f.inicio_min), fim: paraHora(f.fim_min) })) };
 }
 
@@ -110,24 +119,40 @@ export async function apagarFolga({ banco, id }) {
 // ---- Serviços ----
 export async function listarServicos({ banco }) {
   const { results } = await banco.prepare("SELECT * FROM servicos ORDER BY ativo DESC, id").all();
-  return { servicos: results.map((s) => ({ id: s.id, nome: s.nome, duracaoMin: s.duracao_min, ativo: s.ativo === 1 })) };
+  return { servicos: results.map((s) => ({
+    id: s.id, nome: s.nome, duracaoMin: s.duracao_min, precoCentavos: s.preco_centavos, ativo: s.ativo === 1,
+  })) };
 }
 
+/** Confere o que chegou e devolve na ordem nome, duração, ativo, preço, usada nos dois comandos abaixo. */
 async function lerServico(request) {
   const corpo = await lerJson(request);
   if (typeof corpo.ativo !== "boolean") throw invalido("Informe se o serviço está ativo.");
-  return [validarTexto(corpo.nome, "Nome do serviço", 2, 60), validarInteiro(corpo.duracaoMin, "Duração", 5, 720), Number(corpo.ativo)];
+  const preco = corpo.precoCentavos ?? null; // o preço pode ficar vazio
+  return [
+    validarTexto(corpo.nome, "Nome do serviço", 2, 60), validarInteiro(corpo.duracaoMin, "Duração", 5, 720), Number(corpo.ativo),
+    preco === null ? null : validarValor(preco),
+  ];
 }
 
 export async function criarServico({ banco, request }) {
-  const { meta } = await banco.prepare("INSERT INTO servicos (nome, duracao_min, ativo) VALUES (?, ?, ?)")
+  const { meta } = await banco.prepare("INSERT INTO servicos (nome, duracao_min, ativo, preco_centavos) VALUES (?, ?, ?, ?)")
     .bind(...await lerServico(request)).run();
   return { id: meta.last_row_id };
 }
 
+/** O preço novo vale para os próximos horários e completa os que estavam sem valor. Os outros não mudam. */
 export async function editarServico({ banco, request, id }) {
-  const { meta } = await banco.prepare("UPDATE servicos SET nome = ?, duracao_min = ?, ativo = ? WHERE id = ?")
-    .bind(...await lerServico(request), id).run();
+  const dados = await lerServico(request);
+  // São dois comandos, e interessa o resultado do segundo: a vírgula sozinha pula o primeiro
+  const [, { meta }] = await banco.batch([
+    // Antes de trocar o nome, que é o que liga o agendamento ao serviço
+    banco.prepare(
+      `UPDATE agendamentos SET valor_centavos = ? WHERE valor_centavos IS NULL
+       AND situacao IN ('pendente', 'confirmado') AND servico = (SELECT nome FROM servicos WHERE id = ?)`,
+    ).bind(dados.at(-1), id),
+    banco.prepare("UPDATE servicos SET nome = ?, duracao_min = ?, ativo = ?, preco_centavos = ? WHERE id = ?").bind(...dados, id),
+  ]);
   if (!meta.changes) throw naoEncontrado();
   return OK;
 }
