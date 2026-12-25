@@ -186,7 +186,7 @@ a { color: inherit; }
 /* Como agendar */
 .agendar { max-width: 72rem; margin: 0 auto; padding: clamp(4rem, 9vw, 7rem) var(--margem); }
 .agendar h2 { margin-bottom: 2.5rem; }
-.sobre h2, .agendar h2, .agenda h2 {
+.sobre h2, .agendar h2, .agenda h2, .local h2 {
   margin-top: 0;
   color: var(--mata);
   font: 400 clamp(2.5rem, 6vw, 4rem)/1.1 "Playball", cursive;
@@ -233,21 +233,21 @@ a { color: inherit; }
 /* Esmalte: o serviço e a semana escolhidos são pintados da base até a ponta da unha.
    Os botões fazem o mesmo quando o mouse passa por cima, cada um com a sua cor (--tinta).
    A tinta (::before) espera escondida à esquerda e só desliza, o que é leve para o celular. */
-.servico, .semana, .solicitar, .whatsapp, .instagram { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--unha); }
-.servico::before, .semana::before, .solicitar::before, .whatsapp::before, .instagram::before {
+.servico, .semana, .solicitar, .whatsapp, .rota, .instagram { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--unha); }
+.servico::before, .semana::before, .solicitar::before, .whatsapp::before, .rota::before, .instagram::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   border-radius: inherit; background: var(--tinta, var(--esmalte));
   transform: translateX(-101%); transition: transform var(--pintar);
 }
 .servico:has(:checked)::before, .semana[aria-pressed="true"]::before { transform: none; }
-.servico, .dia, .agenda .hora, .whatsapp, .instagram { transition: color .2s; }
+.servico, .dia, .agenda .hora, .whatsapp, .rota, .instagram { transition: color .2s; }
 .solicitar { --tinta: var(--mata); }
-.whatsapp { --tinta: var(--folha); }
+.whatsapp, .rota { --tinta: var(--folha); }
 .instagram { --tinta: var(--branco); }
 /* Só com mouse: no celular, a cor ficaria presa depois do toque */
 @media (hover: hover) {
-  .solicitar:enabled:hover::before, .whatsapp:hover::before, .instagram:hover::before { transform: none; }
-  .whatsapp:hover { color: var(--branco); }
+  .solicitar:enabled:hover::before, .whatsapp:hover::before, .rota:hover::before, .instagram:hover::before { transform: none; }
+  .whatsapp:hover, .rota:hover { color: var(--branco); }
   .instagram:hover { color: var(--mata); }
 }
 
@@ -396,7 +396,7 @@ a { color: inherit; }
 
 .duvidas { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.75rem; }
 .duvidas p { margin: 0; }
-.whatsapp {
+.whatsapp, .rota {
   display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 2.5rem .8rem 1.3rem;
   box-shadow: inset 0 0 0 2px var(--folha); /* contorno por dentro: com border, sobraria um fio claro na curva pintada */
   color: var(--folha); font-weight: 600; text-decoration: none;
@@ -404,6 +404,32 @@ a { color: inherit; }
 .whatsapp svg { flex: none; width: 1.4rem; fill: currentColor; }
 .duvidas-aviso { flex-basis: 100%; }
 .duvidas-aviso:empty { display: none; }
+
+/* Como chegar: um cartão só, com a casa, o mapa e o endereço.
+   O canto arredondado e a sombra ficam no cartão, e não em cada quadro, para tudo parecer uma peça única. */
+.local { max-width: 72rem; margin: 0 auto; padding: 0 var(--margem) clamp(4rem, 9vw, 7rem); scroll-margin-top: 2.5rem; }
+.local h2 { margin-bottom: 2.25rem; }
+.local-cartao {
+  /* Duas linhas: em cima, a casa (3 partes da largura) e o mapa (2 partes); embaixo, o endereço de ponta a ponta */
+  display: grid; grid-template: "rua mapa" clamp(20rem, 34vw, 27rem) "endereco endereco" auto / 3fr 2fr;
+  overflow: hidden; /* corta os quadros do Google nos cantos do cartão */
+  background: #fbfbfa; border-radius: 1.25rem;
+  box-shadow: 0 0 0 1px rgb(10 35 18 / .06), 0 10px 28px rgb(10 35 18 / .16);
+}
+.local iframe { display: block; width: 100%; height: 100%; border: 0; background: #e4efe4; } /* o verde aparece enquanto carrega */
+.local iframe:focus-visible { outline-offset: -3px; }
+.local-rua { grid-area: rua; }
+.local-mapa { grid-area: mapa; }
+.local-endereco {
+  grid-area: endereco;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1rem clamp(2rem, 5vw, 4rem);
+  padding: 1.5rem clamp(1.25rem, 3vw, 2rem);
+}
+.local address { font-style: normal; }
+.local address strong { display: block; color: var(--mata); font-size: 1.25rem; font-weight: 600; line-height: 1.35; }
+.local p { flex: 1 1 11rem; max-width: 19rem; margin: 0; }
+.rota { margin-left: auto; } /* encosta o botão na direita; as cores e a pintura estão junto com .whatsapp */
+.rota svg { flex: none; width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 
 /* Rodapé: a página termina na mesma folhagem em que começou */
 .rodape {
@@ -446,6 +472,11 @@ a { color: inherit; }
   .sobre { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
   .sobre img { margin-top: -1rem; }
   .sobre > div { padding-top: 0; }
+  /* Casa, mapa e endereço, um embaixo do outro */
+  .local-cartao { grid-template: "rua" 17rem "mapa" 15rem "endereco" auto / minmax(0, 1fr); }
+  .local-mapa { border-top: 4px solid #fbfbfa; }
+  .local-endereco { display: grid; gap: .75rem; }
+  .rota { justify-content: center; margin: .5rem 0 0; }
   .cabecalho nav a { font-size: .9375rem; }
 }
 
@@ -456,7 +487,7 @@ a { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .trilho img, .botao, .servico, .dia, .agenda .hora, .whatsapp, .instagram,
-  .servico::before, .semana::before, .solicitar::before, .whatsapp::before, .instagram::before { transition: none; }
+  .trilho img, .botao, .servico, .dia, .agenda .hora, .whatsapp, .rota, .instagram,
+  .servico::before, .semana::before, .solicitar::before, .whatsapp::before, .rota::before, .instagram::before { transition: none; }
   .duracao::before, .selo * { animation: none; }
 }

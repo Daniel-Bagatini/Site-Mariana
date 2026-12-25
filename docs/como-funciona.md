@@ -23,6 +23,7 @@ Nesta ordem, cada arquivo usa o que o anterior explicou:
 3. `servidor/horarios.js`: as contas de horário livre, sem banco nem tela no meio.
 4. `servidor/publico.js` e `servidor/agendamentos.js`: o caminho de um pedido, da chegada até a gravação.
 5. `js/agenda.js`: a mesma história vista do navegador da cliente.
+   Depois, `js/local.js`: curto, bom para ver como a tela reage à rolagem.
 6. `painel/pecas.js`, `painel/calendario.js` e `painel/painel.js`: as telas da Mari.
 7. `servidor/financeiro.js` e `painel/resumo.js`: um bom par para ver servidor e tela trabalhando juntos.
 
@@ -156,11 +157,40 @@ As fotos originais somam 1,6 MB, e o celular ainda precisa abrir cada uma inteir
 `ferramentas/imagens.js` faz cópias em WebP com o dobro do tamanho em que aparecem na tela, o que basta para
 continuarem nítidas. Só as cópias vão ao ar.
 
+### Mapa e Street View
+A seção "Como chegar" mostra duas páginas do Google dentro da nossa, cada uma em um `<iframe>`. Os endereços
+seguem o formato de **Compartilhar > Incorporar um mapa**, no Google Maps, que é gratuito e não usa chave. Uma API
+do Google só seria necessária para personalizar o mapa, com cores próprias ou vários marcadores.
+
+O endereço do Street View guarda a cena depois de `pb=`. O Google não documenta esse formato, mas dá para
+reconhecer as partes, úteis para um ajuste fino:
+
+| Parte | O que é | Valor no site |
+|---|---|---|
+| `!1s...` | a foto de 360 graus escolhida | a que fica em frente à casa |
+| `!1d` e `!2d` | latitude e longitude da câmera | `-29.7711391` e `-50.046583` |
+| `!3f` | para onde ela aponta, em graus (0 é o norte, 90 é o leste) | `35` |
+| `!4f` | inclinação para cima | `4` |
+| `!5f` | aproximação: maior chega mais perto | `2.3` |
+
+Os dois são pesados, por isso só carregam quando a cliente chega perto:
+
+```mermaid
+flowchart LR
+  A[Página abre: endereço só em data-src] --> B[Cliente rola a página]
+  B --> C{Faltam menos de 400 px?}
+  C -->|não| B
+  C -->|sim| D[js/local.js copia data-src para src]
+  D --> E[Google carrega a casa e o mapa]
+```
+
+O botão "Traçar rota" é um link comum: abre o Google Maps com o destino preenchido, sem saber de onde a cliente sai.
+
 ### Animações que não pesam
 Todas são em CSS e mudam só `transform` e `opacity`, que o celular desenha sem recalcular a página.
 
 - **Esmalte**: a tinta é um `::before` vermelho, escondido fora da unha, que desliza para dentro quando o serviço
-  ou a semana é escolhida, ou quando o mouse passa pelos botões "Solicitar horário" e "Chamar no WhatsApp". No horário, ela é a `.duracao`, criada por `pintarDuracao` em `js/agenda.js`.
+  ou a semana é escolhida, ou quando o mouse passa pelos botões "Solicitar horário", "Chamar no WhatsApp" e "Traçar rota". No horário, ela é a `.duracao`, criada por `pintarDuracao` em `js/agenda.js`.
 - **Abertura**: `@keyframes cair`, só nas primeiras fotos do carrossel e uma vez. A duração e a espera entre as fotos
   estão na regra logo acima dele, em `css/site.css`.
 - **Pedido enviado**: a unha da marca (`.selo`), que se pinta quando essa parte da janela aparece.
@@ -235,6 +265,8 @@ flowchart LR
 | Tamanhos, layout e animações do site | `css/site.css` |
 | Tamanho e qualidade das fotos, e prévia do WhatsApp | `ferramentas/imagens.js` |
 | Comportamento da agenda | `js/agenda.js` |
+| Endereço, mapa e ângulo do Street View | seção `localizacao`, no `index.html` |
+| Quando o mapa começa a carregar | `PERTO`, em `js/local.js` |
 | Regra de quais horários aparecem | `servidor/horarios.js` |
 | Telas do painel | `painel/painel.js` e `painel/painel.css` |
 | Calendário das abas Agenda e Resumo | `painel/calendario.js` |

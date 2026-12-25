@@ -10,6 +10,7 @@ Site em HTML, CSS e JavaScript puros, com uma API na Cloudflare (Pages e banco D
 - `assets/fontes/`: Playball e Figtree (Google Fonts, licença OFL).
 - `js/carrossel.js`: `PASSEIO` controla a velocidade e `SUAVIDADE`, o tempo para parar.
 - `js/agenda.js`: seletor de serviço, calendário, grade de horários e envio do pedido. Serviços e horários vêm da API, então a agenda não funciona abrindo o `index.html` direto.
+- `js/local.js`: carrega o mapa e o Street View de "Como chegar" só quando a cliente chega perto deles. Para mudar o endereço ou o ângulo, no Google Maps use Compartilhar > Incorporar um mapa e copie o endereço do `src` para o `data-src` no `index.html`.
 
 Para entender ou revisar o funcionamento, comece por [docs/como-funciona.md](docs/como-funciona.md). Para colocar no ar, siga [docs/publicacao.md](docs/publicacao.md).
 

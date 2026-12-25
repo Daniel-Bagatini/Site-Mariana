@@ -148,6 +148,26 @@
         </div>
       </dialog>
     </section>
+
+    <section class="local" id="localizacao">
+      <h2>Como chegar</h2>
+      <!-- Os dois quadros são do "Incorporar um mapa" do Google Maps, que não usa chave nem tem custo.
+           O endereço fica em data-src: js/local.js só carrega quando a cliente chega perto daqui. -->
+      <div class="local-cartao">
+        <iframe class="local-rua" title="Street View da casa, vista da rua" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
+          data-src="https://www.google.com/maps/embed?pb=!4v1798226922000!6m8!1m7!1sn84n07KQpgSHvBEHk4h9gQ!2m2!1d-29.7711391!2d-50.046583!3f35!4f4!5f2.3"></iframe>
+        <iframe class="local-mapa" title="Mapa com o endereço marcado" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
+          data-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2200!2d-50.0463703!3d-29.7709133!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x951878f11ada050f%3A0xb405ecac2e8f1f42!2sR.%20Beija%20Flor%2C%20997!5e0!3m2!1spt-BR!2sbr!4v1798226922000!5m2!1spt-BR!2sbr"></iframe>
+        <div class="local-endereco">
+          <address><strong>Rua Beija Flor, 997</strong> Xangri-lá, RS, 95588-000</address>
+          <p>É a casa de material e madeira de dois andares, no fundo do pátio.</p>
+          <a class="rota" href="https://www.google.com/maps/dir/?api=1&amp;destination=R.%20Beija%20Flor%2C%20997%2C%20Xangri-l%C3%A1%20-%20RS%2C%2095588-000" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-11.5a7 7 0 0 0-14 0C5 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            Traçar rota
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="rodape">
@@ -164,5 +184,6 @@
 
   <script src="js/carrossel.js" defer></script>
   <script src="js/agenda.js" defer></script>
+  <script src="js/local.js" defer></script>
 </body>
 </html>
