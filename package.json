@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "wrangler dev --port 8787",
     "banco:local": "wrangler d1 migrations apply site-mariana --local",
-    "banco:exemplo": "wrangler d1 execute site-mariana --local --file banco/exemplo.sql",
+    "banco:dados": "wrangler d1 execute site-mariana --local --file banco/dados-iniciais.sql",
     "teste": "node --test testes/*.test.js"
   },
   "devDependencies": {

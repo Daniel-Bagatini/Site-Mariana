@@ -1,3 +1,4 @@
 # Copie para .dev.vars (que não vai para o repositório).
-# Chave pública de TESTE da Cloudflare: aprova qualquer pedido. Só para uso local.
+# Chaves públicas de TESTE da Cloudflare: aprovam qualquer pedido. Só para uso local.
+TURNSTILE_CHAVE_DO_SITE=1x00000000000000000000AA
 TURNSTILE_SEGREDO=1x0000000000000000000000000000000AA

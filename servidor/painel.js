@@ -1,11 +1,11 @@
 // Parte da Mari. index.js só chama estas funções depois de exigirMari().
 import {
-  buscarServicos, gravarLancamentoDaMari, lerConfiguracao, traduzirErroDoBanco,
+  buscarServico, gravarLancamentoDaMari, lerConfiguracao, traduzirErroDoBanco,
 } from "./agendamentos.js";
 import { paraHora } from "./horarios.js";
 import {
-  ErroDoPedido, invalido, lerJson, validarData, validarHora, validarInteiro, validarListaDeServicos,
-  validarTelefone, validarTexto,
+  ErroDoPedido, invalido, lerJson, validarData, validarHora, validarInteiro, validarServico, validarTelefone,
+  validarTexto,
 } from "./validacao.js";
 
 const naoEncontrado = () => new ErroDoPedido(404, "nao_encontrado", "Não encontrado.");
@@ -27,32 +27,29 @@ export async function listarAgendamentos({ banco, url }) {
     valores.push(validarData(url.searchParams.get("de"), "Data inicial"), validarData(url.searchParams.get("ate"), "Data final"));
   }
   const { results } = await banco.prepare(
-    `SELECT a.id, a.cliente, a.telefone, a.data, a.inicio_min, a.fim_min, a.situacao, a.origem, a.criado_em,
-       (SELECT json_group_array(nome) FROM
-         (SELECT nome FROM agendamento_servicos WHERE agendamento_id = a.id ORDER BY posicao)) AS servicos
-     FROM agendamentos a WHERE ${filtros.join(" AND ")} ORDER BY a.data, a.inicio_min`,
+    `SELECT * FROM agendamentos WHERE ${filtros.join(" AND ")} ORDER BY data, inicio_min`,
   ).bind(...valores).all();
   return {
     agendamentos: results.map((a) => ({
-      id: a.id, cliente: a.cliente, telefone: a.telefone, data: a.data,
+      id: a.id, cliente: a.cliente, telefone: a.telefone, servico: a.servico, data: a.data,
       inicio: paraHora(a.inicio_min), fim: paraHora(a.fim_min),
-      situacao: a.situacao, origem: a.origem, criadoEm: a.criado_em, servicos: JSON.parse(a.servicos),
+      situacao: a.situacao, origem: a.origem, criadoEm: a.criado_em,
     })),
   };
 }
 
-/** Lançamento manual: pode ficar fora do expediente ou em folga, mas nunca sobre outro horário. */
+/** Lançamento manual: pode ficar no almoço, fora do expediente ou em folga, mas nunca sobre outro horário. */
 export async function lancarAgendamento({ banco, request }) {
   const corpo = await lerJson(request);
-  const ids = validarListaDeServicos(corpo.servicos);
+  const idDoServico = validarServico(corpo.servico);
   const dados = {
     cliente: validarTexto(corpo.nome, "Nome", 2, 80),
     telefone: validarTelefone(corpo.telefone),
     data: validarData(corpo.data),
     inicio: validarHora(corpo.hora),
   };
-  const [servicos, configuracao] = await Promise.all([buscarServicos(banco, ids), lerConfiguracao(banco)]);
-  const id = await gravarLancamentoDaMari(banco, { ...dados, servicos, intervalo: configuracao.intervalo_min });
+  const [servico, configuracao] = await Promise.all([buscarServico(banco, idDoServico), lerConfiguracao(banco)]);
+  const id = await gravarLancamentoDaMari(banco, { ...dados, servico, intervalo: configuracao.intervalo_min });
   return { id, situacao: "confirmado" };
 }
 
@@ -125,28 +122,39 @@ export async function editarServico({ banco, request, id }) {
 }
 
 // ---- Expediente ----
+const horaOuNada = (min) => (min === null ? null : paraHora(min));
+
 export async function verExpediente({ banco }) {
-  const { results } = await banco.prepare("SELECT * FROM expediente ORDER BY dia_semana, inicio_min").all();
-  return { periodos: results.map((p) => ({ diaSemana: p.dia_semana, inicio: paraHora(p.inicio_min), fim: paraHora(p.fim_min) })) };
+  const { results } = await banco.prepare("SELECT * FROM expediente ORDER BY dia_semana").all();
+  return {
+    dias: results.map((e) => ({
+      diaSemana: e.dia_semana, inicio: paraHora(e.inicio_min), ultimoInicio: paraHora(e.ultimo_inicio_min),
+      almocoInicio: horaOuNada(e.almoco_inicio_min), almocoFim: horaOuNada(e.almoco_fim_min),
+    })),
+  };
 }
 
-/** Troca a semana inteira de uma vez. */
+/** Troca a semana inteira de uma vez. Dia que não vier na lista fica sem atendimento. */
 export async function trocarExpediente({ banco, request }) {
-  const { periodos } = await lerJson(request);
-  if (!Array.isArray(periodos) || periodos.length > 28) throw invalido("Expediente inválido.");
-  const linhas = periodos.map((p) => [
-    validarInteiro(p?.diaSemana, "Dia da semana", 0, 6),
-    validarHora(p.inicio, "Início"),
-    validarHora(p.fim, "Fim", true),
-  ]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  linhas.forEach(([dia, inicio, fim], i) => {
-    if (inicio >= fim) throw invalido("O fim precisa ser depois do início.");
-    const anterior = linhas[i - 1];
-    if (anterior?.[0] === dia && inicio <= anterior[2]) throw invalido("Há períodos encostados ou sobrepostos no mesmo dia.");
+  const { dias } = await lerJson(request);
+  if (!Array.isArray(dias) || dias.length > 7) throw invalido("Expediente inválido.");
+  const linhas = dias.map((d) => {
+    const dia = validarInteiro(d?.diaSemana, "Dia da semana", 0, 6);
+    const inicio = validarHora(d.inicio, "Início");
+    const ultimo = validarHora(d.ultimoInicio, "Último início");
+    if (inicio > ultimo) throw invalido("O último início precisa ser depois do primeiro.");
+    if (d.almocoInicio === null && d.almocoFim === null) return [dia, inicio, ultimo, null, null];
+    const almoco = [validarHora(d.almocoInicio, "Início do almoço"), validarHora(d.almocoFim, "Fim do almoço")];
+    if (almoco[0] >= almoco[1]) throw invalido("O fim do almoço precisa ser depois do início.");
+    return [dia, inicio, ultimo, ...almoco];
   });
+  if (new Set(linhas.map(([dia]) => dia)).size !== linhas.length) throw invalido("Há um dia da semana repetido.");
   await banco.batch([
     banco.prepare("DELETE FROM expediente"),
-    ...linhas.map((l) => banco.prepare("INSERT INTO expediente (dia_semana, inicio_min, fim_min) VALUES (?, ?, ?)").bind(...l)),
+    ...linhas.map((l) => banco.prepare(
+      `INSERT INTO expediente (dia_semana, inicio_min, ultimo_inicio_min, almoco_inicio_min, almoco_fim_min)
+       VALUES (?, ?, ?, ?, ?)`,
+    ).bind(...l)),
   ]);
   return OK;
 }

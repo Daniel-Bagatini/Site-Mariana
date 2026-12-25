@@ -31,6 +31,7 @@ const responder = (dados, status = 200) => Response.json(dados, {
   headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" },
 });
 
+/** Acha a função da rota e a executa. Os erros sobem para fetch(), que os transforma em resposta. */
 async function atender(request, env) {
   const url = new URL(request.url);
   const contexto = { request, env, url, banco: env.BANCO };
@@ -39,6 +40,7 @@ async function atender(request, env) {
   if (url.pathname.startsWith("/api/painel/")) {
     // Antes de procurar a rota: sem acesso, nem dá para saber o que existe
     await exigirMari(contexto);
+    // "/api/painel/folgas/7" vira a base "/api/painel/folgas" e o id "7"
     const [, base, id] = /^(\/api\/painel\/[a-z]+)(?:\/([\w-]{1,40}))?$/.exec(url.pathname) ?? [];
     contexto.id = id;
     rota = ROTAS_DO_PAINEL[`${request.method} ${base}${id ? "/:id" : ""}`];
@@ -56,6 +58,7 @@ export default {
       return await atender(request, env);
     } catch (erro) {
       if (erro instanceof ErroDoPedido) return responder({ erro: erro.codigo, mensagem: erro.message }, erro.status);
+      // Erro inesperado: o detalhe fica só no registro, nunca na resposta
       console.error(erro);
       return responder({ erro: "erro_interno", mensagem: "Algo deu errado. Tente de novo em instantes." }, 500);
     }

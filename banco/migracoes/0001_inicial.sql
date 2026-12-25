@@ -19,13 +19,17 @@ CREATE TABLE servicos (
   ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1))
 );
 
--- Um dia pode ter vários períodos (ex.: antes e depois do almoço)
+-- Um dia sem linha aqui é dia sem atendimento
 CREATE TABLE expediente (
-  id INTEGER PRIMARY KEY,
-  dia_semana INTEGER NOT NULL CHECK (dia_semana BETWEEN 0 AND 6), -- 0 = domingo
+  dia_semana INTEGER PRIMARY KEY CHECK (dia_semana BETWEEN 0 AND 6), -- 0 = domingo
   inicio_min INTEGER NOT NULL CHECK (inicio_min >= 0),
-  fim_min INTEGER NOT NULL CHECK (fim_min <= 1440),
-  CHECK (inicio_min < fim_min)
+  -- Hora em que a última cliente pode começar; o serviço pode terminar depois
+  ultimo_inicio_min INTEGER NOT NULL CHECK (ultimo_inicio_min < 1440),
+  almoco_inicio_min INTEGER,
+  almoco_fim_min INTEGER,
+  CHECK (inicio_min <= ultimo_inicio_min),
+  CHECK ((almoco_inicio_min IS NULL AND almoco_fim_min IS NULL)
+    OR (almoco_inicio_min >= 0 AND almoco_inicio_min < almoco_fim_min AND almoco_fim_min <= 1440))
 );
 
 -- Dia inteiro = de 0 a 1440
@@ -42,6 +46,8 @@ CREATE TABLE agendamentos (
   id TEXT PRIMARY KEY,
   cliente TEXT NOT NULL,
   telefone TEXT NOT NULL,
+  -- Nome copiado: mudar o serviço depois não altera o que já foi marcado
+  servico TEXT NOT NULL,
   data TEXT NOT NULL,
   inicio_min INTEGER NOT NULL CHECK (inicio_min >= 0),
   fim_min INTEGER NOT NULL CHECK (fim_min <= 1440),
@@ -54,15 +60,6 @@ CREATE TABLE agendamentos (
 );
 CREATE INDEX agendamentos_data ON agendamentos (data);
 CREATE INDEX agendamentos_pendentes ON agendamentos (telefone) WHERE situacao = 'pendente';
-
--- Nome e duração copiados: mudar o serviço depois não altera o que já foi marcado
-CREATE TABLE agendamento_servicos (
-  agendamento_id TEXT NOT NULL REFERENCES agendamentos (id) ON DELETE CASCADE,
-  posicao INTEGER NOT NULL,
-  nome TEXT NOT NULL,
-  duracao_min INTEGER NOT NULL,
-  PRIMARY KEY (agendamento_id, posicao)
-);
 
 -- Só o resumo (SHA-256) do código de acesso é guardado
 CREATE TABLE sessoes (

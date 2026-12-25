@@ -75,10 +75,7 @@ export function validarInteiro(valor, campo, minimo, maximo) {
   return valor;
 }
 
-export function validarListaDeServicos(valor) {
-  const ok = Array.isArray(valor) && valor.length >= 1 && valor.length <= 10
-    && valor.every((id) => Number.isSafeInteger(id) && id > 0)
-    && new Set(valor).size === valor.length;
-  if (!ok) throw invalido("Escolha pelo menos um serviço.");
+export function validarServico(valor) {
+  if (!Number.isSafeInteger(valor) || valor < 1) throw invalido("Escolha um serviço.");
   return valor;
 }
