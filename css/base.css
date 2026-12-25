@@ -17,6 +17,8 @@
   --esmalte: #b0122b;
   --branco: #fff;
   --texto: #2b3a2f;
+  /* Forma de unha deitada, para usar em border-radius: reta na base, amendoada na ponta */
+  --unha: 5px 3rem 3rem 5px / 5px 50% 50% 5px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

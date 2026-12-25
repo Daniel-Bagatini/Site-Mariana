@@ -6,6 +6,7 @@
     "dev": "node ferramentas/montar.js --vigiar",
     "banco:local": "wrangler d1 migrations apply site-mariana --local",
     "banco:dados": "wrangler d1 execute site-mariana --local --file banco/dados-iniciais.sql",
+    "imagens": "node ferramentas/imagens.js",
     "convite": "node ferramentas/convite.js",
     "turnstile": "node ferramentas/turnstile.js",
     "publicar": "node ferramentas/montar.js && wrangler pages deploy --branch main",
@@ -14,6 +15,7 @@
   "devDependencies": {
     "esbuild": "^0.28.2",
     "miniflare": "^5.20261217.1",
+    "sharp": "^0.35.5",
     "wrangler": "^4.177.0"
   },
   "dependencies": {
